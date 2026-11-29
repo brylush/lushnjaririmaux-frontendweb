@@ -39,7 +39,7 @@ export class RecipeService {
   }
 
     deleteById(id: number): void {
-    const index = RECIPES.findIndex((item: Recipe) => item.id === id);
+        const index = RECIPES.findIndex((item: Recipe) => item.id === id);
 
     if (index === -1) {
       throw new NotFoundException('No recipe with this id exists');

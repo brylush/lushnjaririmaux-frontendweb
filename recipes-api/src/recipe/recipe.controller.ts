@@ -32,9 +32,9 @@ export class RecipeController {
   }
 
     @Delete(':id')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  deleteRecipe(@Param('id') id: string): void {
-    this.recipeService.deleteById(Number(id));
+    @HttpCode(HttpStatus.NO_CONTENT)
+    deleteRecipe(@Param('id') id: string): void {
+        this.recipeService.deleteById(Number(id));
   }
   
 }
