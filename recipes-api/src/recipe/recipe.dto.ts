@@ -1,8 +1,11 @@
-export class RecipeResponseDto {
-  id: number;
+export class CreateRecipeRequestDto {
   name: string;
   description: string;
   servings: number;
+}
+
+export class RecipeResponseDto extends CreateRecipeRequestDto {
+  id: number;
 }
 
 export class RecipeListResponseDto {
