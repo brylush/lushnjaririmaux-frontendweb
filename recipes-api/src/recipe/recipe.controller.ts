@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -44,5 +45,11 @@ export class RecipeController {
     @Body() updateRecipeDto: UpdateRecipeRequestDto,
   ): RecipeResponseDto {
     return this.recipeService.updateById(Number(id), updateRecipeDto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  deleteRecipe(@Param('id') id: string): void {
+    this.recipeService.deleteById(Number(id));
   }
 }

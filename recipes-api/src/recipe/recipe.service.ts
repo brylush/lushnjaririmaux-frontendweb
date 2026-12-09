@@ -48,4 +48,11 @@ export class RecipeService {
     recipe.servings = servings;
     return recipe;
   }
+
+  deleteById(id: number): void {
+    const index = RECIPES.findIndex((item) => item.id === id);
+    if (index >= 0) {
+      RECIPES.splice(index, 1);
+    }
+  }
 }
