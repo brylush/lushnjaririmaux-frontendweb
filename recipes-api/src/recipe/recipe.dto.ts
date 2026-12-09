@@ -4,6 +4,8 @@ export class CreateRecipeRequestDto {
   servings: number;
 }
 
+export class UpdateRecipeRequestDto extends CreateRecipeRequestDto {}
+
 export class RecipeResponseDto extends CreateRecipeRequestDto {
   id: number;
 }

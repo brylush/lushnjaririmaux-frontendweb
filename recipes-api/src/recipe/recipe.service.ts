@@ -4,6 +4,7 @@ import {
   CreateRecipeRequestDto,
   RecipeListResponseDto,
   RecipeResponseDto,
+  UpdateRecipeRequestDto,
 } from './recipe.dto';
 
 @Injectable()
@@ -35,5 +36,16 @@ export class RecipeService {
     };
     RECIPES.push(newRecipe);
     return newRecipe;
+  }
+
+  updateById(
+    id: number,
+    { name, description, servings }: UpdateRecipeRequestDto,
+  ): RecipeResponseDto {
+    const recipe = this.getById(id);
+    recipe.name = name;
+    recipe.description = description;
+    recipe.servings = servings;
+    return recipe;
   }
 }

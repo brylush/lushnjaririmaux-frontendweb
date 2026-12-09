@@ -6,12 +6,14 @@ import {
   HttpStatus,
   Param,
   Post,
+  Put,
 } from '@nestjs/common';
 import { RecipeService } from './recipe.service';
 import {
   CreateRecipeRequestDto,
   RecipeListResponseDto,
   RecipeResponseDto,
+  UpdateRecipeRequestDto,
 } from './recipe.dto';
 
 @Controller('recipes')
@@ -34,5 +36,13 @@ export class RecipeController {
     @Body() createRecipeDto: CreateRecipeRequestDto,
   ): RecipeResponseDto {
     return this.recipeService.create(createRecipeDto);
+  }
+
+  @Put(':id')
+  updateRecipe(
+    @Param('id') id: string,
+    @Body() updateRecipeDto: UpdateRecipeRequestDto,
+  ): RecipeResponseDto {
+    return this.recipeService.updateById(Number(id), updateRecipeDto);
   }
 }
