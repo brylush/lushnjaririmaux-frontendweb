@@ -15,7 +15,7 @@
 
 Ik verwacht dat volgende software reeds geïnstalleerd is:
 
-- [NodeJS](https://nodejs.org)
+- [NodeJS](https://nodejs.org) **v24.9 of hoger** (NestJS 12 is ESM-only; Jest kan dat pas vanaf Node 24.9 inladen)
 - [pnpm](https://pnpm.io)
 - [MySQL Community Server](https://dev.mysql.com/downloads/mysql/)
 
