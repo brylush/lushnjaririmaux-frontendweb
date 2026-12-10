@@ -1,0 +1,55 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Put,
+} from '@nestjs/common';
+import { RecipeService } from './recipe.service';
+import {
+  CreateRecipeRequestDto,
+  RecipeListResponseDto,
+  RecipeResponseDto,
+  UpdateRecipeRequestDto,
+} from './recipe.dto';
+
+@Controller('recipes')
+export class RecipeController {
+  constructor(private readonly recipeService: RecipeService) {}
+
+  @Get()
+  getAllRecipes(): RecipeListResponseDto {
+    return this.recipeService.getAll();
+  }
+
+  @Get(':id')
+  getRecipeById(@Param('id') id: string): RecipeResponseDto {
+    return this.recipeService.getById(Number(id));
+  }
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  createRecipe(
+    @Body() createRecipeDto: CreateRecipeRequestDto,
+  ): RecipeResponseDto {
+    return this.recipeService.create(createRecipeDto);
+  }
+
+  @Put(':id')
+  updateRecipe(
+    @Param('id') id: string,
+    @Body() updateRecipeDto: UpdateRecipeRequestDto,
+  ): RecipeResponseDto {
+    return this.recipeService.updateById(Number(id), updateRecipeDto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  deleteRecipe(@Param('id') id: string): void {
+    this.recipeService.deleteById(Number(id));
+  }
+}
