@@ -2,7 +2,6 @@ export class CreateRecipeRequestDto {
   name: string;
   description: string;
   servings: number;
-  prepTimeMin: number;
 }
 
 export class UpdateRecipeRequestDto extends CreateRecipeRequestDto {}

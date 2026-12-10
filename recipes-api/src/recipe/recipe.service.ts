@@ -1,6 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { RECIPES, Recipe } from '../data/mock_data';
-import { CreateRecipeRequestDto, RecipeListResponseDto, RecipeResponseDto, UpdateRecipeRequestDto } from './recipe.dto';
+import { RECIPES } from '../data/mock_data';
+import {
+  CreateRecipeRequestDto,
+  RecipeListResponseDto,
+  RecipeResponseDto,
+  UpdateRecipeRequestDto,
+} from './recipe.dto';
 
 @Injectable()
 export class RecipeService {
@@ -9,7 +14,7 @@ export class RecipeService {
   }
 
   getById(id: number): RecipeResponseDto {
-    const recipe = RECIPES.find((item: Recipe) => item.id === id);
+    const recipe = RECIPES.find((item) => item.id === id);
 
     if (!recipe) {
       throw new NotFoundException('No recipe with this id exists');
@@ -18,34 +23,36 @@ export class RecipeService {
     return recipe;
   }
 
-    create(dto: CreateRecipeRequestDto): RecipeResponseDto {
-        const newRecipe: Recipe = {
-            id: Math.max(0, ...RECIPES.map((item: Recipe) => item.id)) + 1,
-            ...dto,
+  create({
+    name,
+    description,
+    servings,
+  }: CreateRecipeRequestDto): RecipeResponseDto {
+    const newRecipe = {
+      id: Math.max(0, ...RECIPES.map((item) => item.id)) + 1,
+      name,
+      description,
+      servings,
     };
     RECIPES.push(newRecipe);
     return newRecipe;
   }
 
-    updateById(id: number, dto: UpdateRecipeRequestDto): RecipeResponseDto {
-        const index = RECIPES.findIndex((item: Recipe) => item.id === id);
-
-    if (index === -1) {
-      throw new NotFoundException('No recipe with this id exists');
-    }
-
-    RECIPES[index] = { ...RECIPES[index], ...dto };
-    return RECIPES[index];
+  updateById(
+    id: number,
+    { name, description, servings }: UpdateRecipeRequestDto,
+  ): RecipeResponseDto {
+    const recipe = this.getById(id);
+    recipe.name = name;
+    recipe.description = description;
+    recipe.servings = servings;
+    return recipe;
   }
 
-    deleteById(id: number): void {
-        const index = RECIPES.findIndex((item: Recipe) => item.id === id);
-
-    if (index === -1) {
-      throw new NotFoundException('No recipe with this id exists');
+  deleteById(id: number): void {
+    const index = RECIPES.findIndex((item) => item.id === id);
+    if (index >= 0) {
+      RECIPES.splice(index, 1);
     }
-
-    RECIPES.splice(index, 1);
   }
 }
-

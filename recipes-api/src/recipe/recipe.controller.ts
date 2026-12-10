@@ -1,40 +1,55 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Put,
+} from '@nestjs/common';
 import { RecipeService } from './recipe.service';
-import { RecipeListResponseDto, RecipeResponseDto, CreateRecipeRequestDto, UpdateRecipeRequestDto } from './recipe.dto';
-import { Body, HttpCode, HttpStatus, Post, Put, Delete } from '@nestjs/common';
+import {
+  CreateRecipeRequestDto,
+  RecipeListResponseDto,
+  RecipeResponseDto,
+  UpdateRecipeRequestDto,
+} from './recipe.dto';
 
 @Controller('recipes')
 export class RecipeController {
   constructor(private readonly recipeService: RecipeService) {}
 
-    @Get()
-    getAllRecipes(): RecipeListResponseDto {
-        return this.recipeService.getAll();
+  @Get()
+  getAllRecipes(): RecipeListResponseDto {
+    return this.recipeService.getAll();
   }
 
-    @Get(':id')
-    getRecipeById(@Param('id') id: string): RecipeResponseDto {
-        return this.recipeService.getById(Number(id));
+  @Get(':id')
+  getRecipeById(@Param('id') id: string): RecipeResponseDto {
+    return this.recipeService.getById(Number(id));
   }
 
-    @Post()
-    @HttpCode(HttpStatus.CREATED)
-    createRecipe(@Body() dto: CreateRecipeRequestDto): RecipeResponseDto {
-        return this.recipeService.create(dto);
-  }
-
-    @Put(':id')
-    updateRecipe(
-        @Param('id') id: string,
-        @Body() dto: UpdateRecipeRequestDto,
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  createRecipe(
+    @Body() createRecipeDto: CreateRecipeRequestDto,
   ): RecipeResponseDto {
-        return this.recipeService.updateById(Number(id), dto);
+    return this.recipeService.create(createRecipeDto);
   }
 
-    @Delete(':id')
-    @HttpCode(HttpStatus.NO_CONTENT)
-    deleteRecipe(@Param('id') id: string): void {
-        this.recipeService.deleteById(Number(id));
+  @Put(':id')
+  updateRecipe(
+    @Param('id') id: string,
+    @Body() updateRecipeDto: UpdateRecipeRequestDto,
+  ): RecipeResponseDto {
+    return this.recipeService.updateById(Number(id), updateRecipeDto);
   }
-  
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  deleteRecipe(@Param('id') id: string): void {
+    this.recipeService.deleteById(Number(id));
+  }
 }
