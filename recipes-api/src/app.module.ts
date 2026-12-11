@@ -1,11 +1,21 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import configuration from './config/configuration';
+import { DrizzleModule } from './drizzle/drizzle.module';
 import { HealthController } from './health/health.controller';
 import { RecipeModule } from './recipe/recipe.module';
 
 @Module({
-  imports: [RecipeModule],
+  imports: [
+    ConfigModule.forRoot({
+      load: [configuration],
+      isGlobal: true,
+    }),
+    DrizzleModule,
+    RecipeModule,
+  ],
   controllers: [AppController, HealthController],
   providers: [AppService],
 })
