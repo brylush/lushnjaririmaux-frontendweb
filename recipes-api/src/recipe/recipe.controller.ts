@@ -22,34 +22,34 @@ export class RecipeController {
   constructor(private readonly recipeService: RecipeService) {}
 
   @Get()
-  getAllRecipes(): RecipeListResponseDto {
+  async getAllRecipes(): Promise<RecipeListResponseDto> {
     return this.recipeService.getAll();
   }
 
   @Get(':id')
-  getRecipeById(@Param('id') id: string): RecipeResponseDto {
+  async getRecipeById(@Param('id') id: string): Promise<RecipeResponseDto> {
     return this.recipeService.getById(Number(id));
   }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  createRecipe(
+  async createRecipe(
     @Body() createRecipeDto: CreateRecipeRequestDto,
-  ): RecipeResponseDto {
+  ): Promise<RecipeResponseDto> {
     return this.recipeService.create(createRecipeDto);
   }
 
   @Put(':id')
-  updateRecipe(
+  async updateRecipe(
     @Param('id') id: string,
     @Body() updateRecipeDto: UpdateRecipeRequestDto,
-  ): RecipeResponseDto {
+  ): Promise<RecipeResponseDto> {
     return this.recipeService.updateById(Number(id), updateRecipeDto);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  deleteRecipe(@Param('id') id: string): void {
-    this.recipeService.deleteById(Number(id));
+  async deleteRecipe(@Param('id') id: string): Promise<void> {
+    await this.recipeService.deleteById(Number(id));
   }
 }
