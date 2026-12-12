@@ -1,5 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { RECIPES } from '../data/mock_data';
+import { eq } from 'drizzle-orm';
+import {
+  type DatabaseProvider,
+  InjectDrizzle,
+} from '../drizzle/drizzle.provider';
+import { recipes } from '../drizzle/schema';
 import {
   CreateRecipeRequestDto,
   RecipeListResponseDto,
@@ -9,12 +14,20 @@ import {
 
 @Injectable()
 export class RecipeService {
-  getAll(): RecipeListResponseDto {
-    return { items: RECIPES };
+  constructor(
+    @InjectDrizzle()
+    private readonly db: DatabaseProvider,
+  ) {}
+
+  async getAll(): Promise<RecipeListResponseDto> {
+    const items = await this.db.query.recipes.findMany();
+    return { items };
   }
 
-  getById(id: number): RecipeResponseDto {
-    const recipe = RECIPES.find((item) => item.id === id);
+  async getById(id: number): Promise<RecipeResponseDto> {
+    const recipe = await this.db.query.recipes.findFirst({
+      where: eq(recipes.id, id),
+    });
 
     if (!recipe) {
       throw new NotFoundException('No recipe with this id exists');
@@ -23,36 +36,29 @@ export class RecipeService {
     return recipe;
   }
 
-  create({
-    name,
-    description,
-    servings,
-  }: CreateRecipeRequestDto): RecipeResponseDto {
-    const newRecipe = {
-      id: Math.max(0, ...RECIPES.map((item) => item.id)) + 1,
-      name,
-      description,
-      servings,
-    };
-    RECIPES.push(newRecipe);
-    return newRecipe;
+  async create(recipe: CreateRecipeRequestDto): Promise<RecipeResponseDto> {
+    const [newRecipe] = await this.db
+      .insert(recipes)
+      .values(recipe)
+      .$returningId();
+
+    return this.getById(newRecipe.id);
   }
 
-  updateById(
+  async updateById(
     id: number,
-    { name, description, servings }: UpdateRecipeRequestDto,
-  ): RecipeResponseDto {
-    const recipe = this.getById(id);
-    recipe.name = name;
-    recipe.description = description;
-    recipe.servings = servings;
-    return recipe;
+    recipe: UpdateRecipeRequestDto,
+  ): Promise<RecipeResponseDto> {
+    await this.db.update(recipes).set(recipe).where(eq(recipes.id, id));
+
+    return this.getById(id);
   }
 
-  deleteById(id: number): void {
-    const index = RECIPES.findIndex((item) => item.id === id);
-    if (index >= 0) {
-      RECIPES.splice(index, 1);
+  async deleteById(id: number): Promise<void> {
+    const [result] = await this.db.delete(recipes).where(eq(recipes.id, id));
+
+    if (result.affectedRows === 0) {
+      throw new NotFoundException('No recipe with this id exists');
     }
   }
 }
