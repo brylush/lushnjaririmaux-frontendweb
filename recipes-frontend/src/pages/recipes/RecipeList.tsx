@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import RecipeCard from './RecipeCard';
+import RecipeCard from '../../components/recipes/RecipeCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import RECIPE_DATA from '../../api/mock_data';
@@ -20,6 +20,7 @@ export default function RecipeList() {
 
   return (
     <>
+      <h1 className='mb-4 text-2xl font-bold'>Recepten</h1>
       <div className='mb-4 flex gap-2'>
         <Input
           type='search'
