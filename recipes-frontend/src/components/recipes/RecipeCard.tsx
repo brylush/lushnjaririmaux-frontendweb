@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -28,7 +29,11 @@ export default function RecipeCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{name}</CardTitle>
+        <CardTitle>
+          <Link to={`/recipes/${id}`} className='hover:underline'>
+            {name}
+          </Link>
+        </CardTitle>
         <CardDescription>{description}</CardDescription>
         <CardAction>
           <Button
