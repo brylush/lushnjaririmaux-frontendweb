@@ -19,3 +19,11 @@ export async function getById<T>(url: string): Promise<T> {
   const { data } = await axios.get(`${baseUrl}/${url}`);
   return data;
 }
+
+export const save = async <T>(
+  url: string,
+  { arg }: { arg: T },
+): Promise<void> => {
+  // 201 + het nieuwe recept: dat antwoord negeren we
+  await axios.post(`${baseUrl}/${url}`, arg);
+};

@@ -1,6 +1,10 @@
 import * as z from 'zod';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import useSWRMutation from 'swr/mutation';
+import { toast } from 'sonner';
+import { save } from '../../api';
+import Error from '../Error';
 import {
   Field,
   FieldError,
@@ -28,6 +32,11 @@ const formSchema = z.object({
 type RecipeFormValues = z.infer<typeof formSchema>;
 
 export default function RecipeForm() {
+  const { trigger: saveRecipe, error: saveError } = useSWRMutation(
+    'recipes',
+    save,
+  );
+
   const form = useForm<RecipeFormValues>({
     mode: 'onBlur',
     resolver: zodResolver(formSchema),
@@ -40,60 +49,79 @@ export default function RecipeForm() {
 
   const { isValid } = form.formState;
 
-  const onSubmit = (values: RecipeFormValues) => {
+  const onSubmit = async (values: RecipeFormValues) => {
     if (!isValid) return;
-    // tijdelijk: in de volgende stap gaat dit naar de API
-    console.log(JSON.stringify(values));
+    await saveRecipe(
+      { ...values },
+      {
+        // fout niet gooien: saveError toont ze boven het formulier
+        throwOnError: false,
+        onSuccess: () => {
+          toast.success('Recept toegevoegd');
+          form.reset();
+        },
+      },
+    );
   };
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)}>
-      <FieldGroup>
-        <Controller
-          control={form.control}
-          name='name'
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>Naam</FieldLabel>
-              <Input {...field} id={field.name} />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
+    <>
+      <Error error={saveError} />
 
-        <Controller
-          control={form.control}
-          name='description'
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>Beschrijving</FieldLabel>
-              <Input {...field} id={field.name} />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
+      <form onSubmit={form.handleSubmit(onSubmit)}>
+        <FieldGroup>
+          <Controller
+            control={form.control}
+            name='name'
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={field.name}>Naam</FieldLabel>
+                <Input {...field} id={field.name} />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
+          />
 
-        <Controller
-          control={form.control}
-          name='servings'
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>Aantal porties</FieldLabel>
-              <Input
-                {...field}
-                id={field.name}
-                type='number'
-                min={1}
-                onChange={(e) => field.onChange(e.target.valueAsNumber)}
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
-      </FieldGroup>
-      <div className='flex justify-end gap-2 pt-6'>
-        <Button type='submit'>Recept toevoegen</Button>
-      </div>
-    </form>
+          <Controller
+            control={form.control}
+            name='description'
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={field.name}>Beschrijving</FieldLabel>
+                <Input {...field} id={field.name} />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
+          />
+
+          <Controller
+            control={form.control}
+            name='servings'
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={field.name}>Aantal porties</FieldLabel>
+                <Input
+                  {...field}
+                  id={field.name}
+                  type='number'
+                  min={1}
+                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
+          />
+        </FieldGroup>
+        <div className='flex justify-end gap-2 pt-6'>
+          <Button type='submit'>Recept toevoegen</Button>
+        </div>
+      </form>
+    </>
   );
 }
