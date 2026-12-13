@@ -12,7 +12,10 @@ import {
   FieldLabel,
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { Link, useNavigate } from 'react-router';
+import type { Recipe } from '../../types';
 
 // buiten de component: wordt niet bij elke render opnieuw aangemaakt
 // grenzen volgen de recipes-tabel (name varchar(255), servings unsigned int)
@@ -31,20 +34,41 @@ const formSchema = z.object({
 
 type RecipeFormValues = z.infer<typeof formSchema>;
 
-export default function RecipeForm() {
+interface RecipeFormProps {
+  recipe?: Recipe;
+}
+
+// leeg recept voor "toevoegen"; buiten de component zodat het niet bij elke render een nieuw object is
+const EMPTY_RECIPE: Partial<Recipe> = {
+  id: undefined,
+  name: '',
+  description: '',
+  servings: 1,
+};
+
+export default function RecipeForm({
+  recipe = EMPTY_RECIPE as Recipe,
+}: RecipeFormProps) {
+  const navigate = useNavigate();
+
   const { trigger: saveRecipe, error: saveError } = useSWRMutation(
     'recipes',
     save,
   );
 
+  const recipeValues = {
+    name: recipe.name,
+    description: recipe.description,
+    servings: recipe.servings,
+  };
+
   const form = useForm<RecipeFormValues>({
     mode: 'onBlur',
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      name: '',
-      description: '',
-      servings: 1,
-    },
+    // defaultValues: enkel bij de eerste render
+    defaultValues: recipeValues,
+    // values: vult het formulier opnieuw in als het recept van buiten verandert (bv. na de fetch)
+    values: recipeValues,
   });
 
   const { isValid } = form.formState;
@@ -52,13 +76,14 @@ export default function RecipeForm() {
   const onSubmit = async (values: RecipeFormValues) => {
     if (!isValid) return;
     await saveRecipe(
-      { ...values },
+      // met id = PUT, zonder id = POST (zie save in api/index.ts)
+      { id: recipe.id, ...values },
       {
         // fout niet gooien: saveError toont ze boven het formulier
         throwOnError: false,
         onSuccess: () => {
-          toast.success('Recept toegevoegd');
-          form.reset();
+          toast.success(recipe.id ? 'Recept opgeslagen' : 'Recept toegevoegd');
+          navigate('/recipes');
         },
       },
     );
@@ -119,7 +144,15 @@ export default function RecipeForm() {
           />
         </FieldGroup>
         <div className='flex justify-end gap-2 pt-6'>
-          <Button type='submit'>Recept toevoegen</Button>
+          <Button type='submit'>
+            {recipe.id ? 'Recept opslaan' : 'Recept toevoegen'}
+          </Button>
+          <Link
+            to='/recipes'
+            className={cn(buttonVariants({ variant: 'outline' }))}
+          >
+            Annuleren
+          </Link>
         </div>
       </form>
     </>

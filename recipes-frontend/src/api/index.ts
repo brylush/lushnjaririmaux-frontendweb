@@ -20,10 +20,15 @@ export async function getById<T>(url: string): Promise<T> {
   return data;
 }
 
-export const save = async <T>(
+// met id: PUT /url/id (bijwerken), zonder id: POST /url (toevoegen)
+// id zit niet in de body: de API verwacht het enkel in de URL
+export async function save(
   url: string,
-  { arg }: { arg: T },
-): Promise<void> => {
-  // 201 + het nieuwe recept: dat antwoord negeren we
-  await axios.post(`${baseUrl}/${url}`, arg);
-};
+  { arg: { id, ...data } }: { arg: { id?: number } & Record<string, unknown> },
+): Promise<void> {
+  await axios({
+    method: id ? 'PUT' : 'POST',
+    url: `${baseUrl}/${url}/${id ?? ''}`,
+    data,
+  });
+}
