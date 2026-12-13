@@ -1,14 +1,31 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
-import { ChefHat, Menu, X } from 'lucide-react';
+import { ChefHat, Menu, Moon, Sun, X } from 'lucide-react';
 import {
   NavigationMenu,
   NavigationMenuItem,
   NavigationMenuLink,
   NavigationMenuList,
 } from '@/components/ui/navigation-menu';
+import { Button } from '@/components/ui/button';
+import { useTheme } from '../contexts/theme';
 
 const links = [{ to: '/recipes', label: 'Recepten' }];
+
+function ThemeToggle() {
+  const { isDark, toggleTheme } = useTheme();
+
+  return (
+    <Button
+      variant='ghost'
+      size='icon'
+      onClick={toggleTheme}
+      aria-label='Wissel tussen licht en donker thema'
+    >
+      {isDark ? <Moon /> : <Sun />}
+    </Button>
+  );
+}
 
 function NavMenu({ vertical = false }: { vertical?: boolean }) {
   const { pathname } = useLocation();
@@ -41,8 +58,9 @@ export default function Navbar() {
           <ChefHat />
           Mijn Recepten
         </Link>
-        <div className='hidden md:flex'>
+        <div className='ml-auto hidden items-center gap-2 md:flex'>
           <NavMenu />
+          <ThemeToggle />
         </div>
         <button
           className='md:hidden'
@@ -55,6 +73,7 @@ export default function Navbar() {
       {isOpen && (
         <div className='border-t px-4 py-2 md:hidden'>
           <NavMenu vertical />
+          <ThemeToggle />
         </div>
       )}
     </header>

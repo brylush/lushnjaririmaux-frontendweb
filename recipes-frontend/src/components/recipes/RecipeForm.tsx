@@ -1,17 +1,12 @@
 import * as z from 'zod';
-import { Controller, useForm } from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import useSWRMutation from 'swr/mutation';
 import { toast } from 'sonner';
 import { save } from '../../api';
 import Error from '../Error';
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import LabelInput from '../LabelInput';
+import { FieldGroup } from '@/components/ui/field';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Link, useNavigate } from 'react-router';
@@ -71,7 +66,7 @@ export default function RecipeForm({
     values: recipeValues,
   });
 
-  const { isValid } = form.formState;
+  const { isValid, isSubmitting } = form.formState;
 
   const onSubmit = async (values: RecipeFormValues) => {
     if (!isValid) return;
@@ -93,68 +88,31 @@ export default function RecipeForm({
     <>
       <Error error={saveError} />
 
-      <form onSubmit={form.handleSubmit(onSubmit)}>
-        <FieldGroup>
-          <Controller
-            control={form.control}
-            name='name'
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor={field.name}>Naam</FieldLabel>
-                <Input {...field} id={field.name} />
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </Field>
-            )}
-          />
-
-          <Controller
-            control={form.control}
-            name='description'
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor={field.name}>Beschrijving</FieldLabel>
-                <Input {...field} id={field.name} />
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </Field>
-            )}
-          />
-
-          <Controller
-            control={form.control}
-            name='servings'
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor={field.name}>Aantal porties</FieldLabel>
-                <Input
-                  {...field}
-                  id={field.name}
-                  type='number'
-                  min={1}
-                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
-                />
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </Field>
-            )}
-          />
-        </FieldGroup>
-        <div className='flex justify-end gap-2 pt-6'>
-          <Button type='submit'>
-            {recipe.id ? 'Recept opslaan' : 'Recept toevoegen'}
-          </Button>
-          <Link
-            to='/recipes'
-            className={cn(buttonVariants({ variant: 'outline' }))}
-          >
-            Annuleren
-          </Link>
-        </div>
-      </form>
+      <FormProvider {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+          <FieldGroup>
+            <LabelInput label='Naam' name='name' />
+            <LabelInput label='Beschrijving' name='description' />
+            <LabelInput
+              label='Aantal porties'
+              name='servings'
+              type='number'
+              min={1}
+            />
+          </FieldGroup>
+          <div className='flex justify-end gap-2 pt-6'>
+            <Button type='submit' disabled={isSubmitting}>
+              {recipe.id ? 'Recept opslaan' : 'Recept toevoegen'}
+            </Button>
+            <Link
+              to='/recipes'
+              className={cn(buttonVariants({ variant: 'outline' }))}
+            >
+              Annuleren
+            </Link>
+          </div>
+        </form>
+      </FormProvider>
     </>
   );
 }
