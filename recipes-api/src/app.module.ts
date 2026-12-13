@@ -6,6 +6,7 @@ import configuration from './config/configuration';
 import { DrizzleModule } from './drizzle/drizzle.module';
 import { HealthController } from './health/health.controller';
 import { RecipeModule } from './recipe/recipe.module';
+import { IngredientModule } from './ingredient/ingredient.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { RecipeModule } from './recipe/recipe.module';
     }),
     DrizzleModule,
     RecipeModule,
+    IngredientModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],
