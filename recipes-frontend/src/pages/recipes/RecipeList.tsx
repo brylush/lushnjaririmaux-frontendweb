@@ -1,20 +1,37 @@
 import { useState } from 'react';
+import useSWR from 'swr';
+import useSWRMutation from 'swr/mutation';
+import { toast } from 'sonner';
 import RecipeCard from '../../components/recipes/RecipeCard';
+import AsyncData from '../../components/AsyncData';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import RECIPE_DATA from '../../api/mock_data';
+import { deleteById, getAll } from '../../api';
+import type { Recipe } from '../../types';
 
 export default function RecipeList() {
-  const [recipes, setRecipes] = useState(RECIPE_DATA);
   const [text, setText] = useState('');
   const [search, setSearch] = useState('');
 
-  const handleDeleteRecipe = (id: number) => {
-    setRecipes((recipes) => recipes.filter((r) => r.id !== id));
+  const { data, isLoading, error, mutate } = useSWR<Recipe[]>(
+    'recipes',
+    getAll,
+  );
+  const { trigger: deleteRecipe, error: deleteError } = useSWRMutation(
+    'recipes',
+    deleteById,
+  );
+
+  const handleDeleteRecipe = async (id: number) => {
+    await deleteRecipe(id);
+    // SWR weet niet dat de lijst veranderd is: opnieuw ophalen
+    await mutate();
+    toast.success('Recept verwijderd');
   };
 
-  // afgeleide waarde, geen state: de React Compiler memoïseert dit al (geen useMemo nodig)
-  const filteredRecipes = recipes
+  // shortcut: zoeken gebeurt client-side, de API kent nog geen ?search=; verplaats naar de SWR-sleutel zodra de back-end het ondersteunt
+  // toSorted i.p.v. sort: de array uit de SWR-cache niet muteren
+  const filteredRecipes = (data ?? [])
     .filter((r) => r.name.toLowerCase().includes(search.toLowerCase()))
     .toSorted((a, b) => a.name.localeCompare(b.name));
 
@@ -33,21 +50,27 @@ export default function RecipeList() {
         </Button>
       </div>
 
-      {filteredRecipes.length === 0 ? (
-        <p data-testid='no_recipes_message' className='text-center'>
-          Geen recepten gevonden.
-        </p>
-      ) : (
-        <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
-          {filteredRecipes.map((recipe) => (
-            <RecipeCard
-              key={recipe.id}
-              {...recipe}
-              onDelete={handleDeleteRecipe}
-            />
-          ))}
-        </div>
-      )}
+      <AsyncData
+        loading={isLoading}
+        error={error ?? deleteError}
+        hasData={data !== undefined}
+      >
+        {filteredRecipes.length === 0 ? (
+          <p data-testid='no_recipes_message' className='text-center'>
+            Geen recepten gevonden.
+          </p>
+        ) : (
+          <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
+            {filteredRecipes.map((recipe) => (
+              <RecipeCard
+                key={recipe.id}
+                {...recipe}
+                onDelete={handleDeleteRecipe}
+              />
+            ))}
+          </div>
+        )}
+      </AsyncData>
     </>
   );
 }

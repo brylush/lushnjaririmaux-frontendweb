@@ -1,3 +1,20 @@
+# Recepten front-end
+
+## Opstarten
+
+Maak eerst een `.env` bestand in deze map (`recipes-frontend`) met de URL van de API:
+
+```ini
+VITE_API_URL='http://localhost:3000/api'
+```
+
+Start daarna de API (zie `recipes-api`) en de front-end:
+
+```bash
+pnpm install
+pnpm dev
+```
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
