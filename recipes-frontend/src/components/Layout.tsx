@@ -1,5 +1,6 @@
 import { Outlet, ScrollRestoration } from 'react-router';
 import Navbar from './Navbar';
+import { Toaster } from './ui/sonner';
 
 export default function Layout() {
   return (
@@ -8,6 +9,7 @@ export default function Layout() {
       <main className='container mx-auto max-w-5xl px-4 py-6'>
         <Outlet />
       </main>
+      <Toaster />
       <ScrollRestoration />
     </div>
   );
