@@ -7,6 +7,8 @@ import RecipeList from './pages/recipes/RecipeList';
 import RecipeDetail from './pages/recipes/RecipeDetail';
 import AddOrEditRecipe from './pages/recipes/AddOrEditRecipe';
 import NotFound from './pages/NotFound';
+import IngredientList from './pages/ingredients/IngredientList';
+import AddOrEditIngredient from './pages/ingredients/AddOrEditIngredient';
 import ThemeProvider from './contexts/theme/Theme.context';
 
 const router = createBrowserRouter([
@@ -21,6 +23,14 @@ const router = createBrowserRouter([
           { path: ':id', element: <RecipeDetail /> },
           { path: 'add', element: <AddOrEditRecipe /> },
           { path: 'edit/:id', element: <AddOrEditRecipe /> },
+        ],
+      },
+      {
+        path: '/ingredients',
+        children: [
+          { index: true, element: <IngredientList /> },
+          { path: 'add', element: <AddOrEditIngredient /> },
+          { path: 'edit/:id', element: <AddOrEditIngredient /> },
         ],
       },
       { path: '*', element: <NotFound /> },

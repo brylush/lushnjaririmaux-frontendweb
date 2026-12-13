@@ -10,7 +10,10 @@ import {
 import { Button } from '@/components/ui/button';
 import { useTheme } from '../contexts/theme';
 
-const links = [{ to: '/recipes', label: 'Recepten' }];
+const links = [
+  { to: '/recipes', label: 'Recepten' },
+  { to: '/ingredients', label: 'Ingrediënten' },
+];
 
 function ThemeToggle() {
   const { isDark, toggleTheme } = useTheme();
