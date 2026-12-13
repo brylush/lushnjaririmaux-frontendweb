@@ -5,3 +5,9 @@ export interface Recipe {
   description: string;
   servings: number;
 }
+
+// zelfde vorm als IngredientResponseDto uit de API
+export interface Ingredient {
+  id: number;
+  name: string;
+}
