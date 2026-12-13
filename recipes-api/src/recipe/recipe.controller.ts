@@ -6,6 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  ParseIntPipe,
   Post,
   Put,
 } from '@nestjs/common';
@@ -27,8 +28,10 @@ export class RecipeController {
   }
 
   @Get(':id')
-  async getRecipeById(@Param('id') id: string): Promise<RecipeResponseDto> {
-    return this.recipeService.getById(Number(id));
+  async getRecipeById(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<RecipeResponseDto> {
+    return this.recipeService.getById(id);
   }
 
   @Post()
@@ -41,15 +44,15 @@ export class RecipeController {
 
   @Put(':id')
   async updateRecipe(
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updateRecipeDto: UpdateRecipeRequestDto,
   ): Promise<RecipeResponseDto> {
-    return this.recipeService.updateById(Number(id), updateRecipeDto);
+    return this.recipeService.updateById(id, updateRecipeDto);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async deleteRecipe(@Param('id') id: string): Promise<void> {
-    await this.recipeService.deleteById(Number(id));
+  async deleteRecipe(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    await this.recipeService.deleteById(id);
   }
 }
