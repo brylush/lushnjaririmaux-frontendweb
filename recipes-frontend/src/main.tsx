@@ -5,6 +5,7 @@ import './index.css';
 import Layout from './components/Layout';
 import RecipeList from './pages/recipes/RecipeList';
 import RecipeDetail from './pages/recipes/RecipeDetail';
+import AddOrEditRecipe from './pages/recipes/AddOrEditRecipe';
 import NotFound from './pages/NotFound';
 
 const router = createBrowserRouter([
@@ -17,6 +18,8 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <RecipeList /> },
           { path: ':id', element: <RecipeDetail /> },
+          { path: 'add', element: <AddOrEditRecipe /> },
+          { path: 'edit/:id', element: <AddOrEditRecipe /> },
         ],
       },
       { path: '*', element: <NotFound /> },

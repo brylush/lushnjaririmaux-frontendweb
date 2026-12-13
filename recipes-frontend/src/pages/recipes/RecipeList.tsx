@@ -1,11 +1,13 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import useSWR from 'swr';
 import useSWRMutation from 'swr/mutation';
 import { toast } from 'sonner';
 import RecipeCard from '../../components/recipes/RecipeCard';
 import AsyncData from '../../components/AsyncData';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 import { deleteById, getAll } from '../../api';
 import type { Recipe } from '../../types';
 
@@ -38,16 +40,22 @@ export default function RecipeList() {
   return (
     <>
       <h1 className='mb-4 text-2xl font-bold'>Recepten</h1>
-      <div className='mb-4 flex gap-2'>
-        <Input
-          type='search'
-          placeholder='Zoek op naam…'
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-        />
-        <Button variant='outline' onClick={() => setSearch(text)}>
-          Zoeken
-        </Button>
+      <div className='mb-4 flex flex-wrap justify-between gap-2'>
+        <div className='flex gap-2 sm:w-1/2'>
+          <Input
+            type='search'
+            placeholder='Zoek op naam…'
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
+          <Button variant='outline' onClick={() => setSearch(text)}>
+            Zoeken
+          </Button>
+        </div>
+
+        <Link to='/recipes/add' className={cn(buttonVariants())}>
+          Recept toevoegen
+        </Link>
       </div>
 
       <AsyncData
