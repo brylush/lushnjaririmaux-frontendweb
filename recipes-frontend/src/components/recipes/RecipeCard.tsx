@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
-import { Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Pencil, Trash2 } from 'lucide-react';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import {
   Card,
   CardAction,
@@ -35,7 +36,14 @@ export default function RecipeCard({
           </Link>
         </CardTitle>
         <CardDescription>{description}</CardDescription>
-        <CardAction>
+        <CardAction className='flex gap-1'>
+          <Link
+            to={`/recipes/edit/${id}`}
+            className={cn(buttonVariants({ variant: 'outline', size: 'icon' }))}
+            aria-label={`Bewerk ${name}`}
+          >
+            <Pencil />
+          </Link>
           <Button
             variant='outline'
             size='icon'
