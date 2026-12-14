@@ -8,10 +8,12 @@ import { ConfigService } from '@nestjs/config';
 import * as argon2 from 'argon2';
 import { AuthConfig, ServerConfig } from '../config/configuration';
 import { User } from '../types/user';
-import { JwtPayload } from '../types/auth';
+import { JwtPayload, Role } from '../types/auth';
 import { LoginRequestDto } from '../session/session.dto';
 import { users } from '../drizzle/schema';
 import { eq } from 'drizzle-orm';
+import { RegisterUserRequestDto } from '../user/user.dto';
+
 
 
 
@@ -81,7 +83,31 @@ export class AuthService {
       );
     }
 
-    return this.signJwt(user); // 👈 5
+    return this.signJwt(user); 
+  }
+
+   async register({
+    name,
+    email,
+    password,
+  }: RegisterUserRequestDto): Promise<string> {
+    const passwordHash = await this.hashPassword(password);
+
+    const [newUser] = await this.db
+      .insert(users)
+      .values({
+        name,
+        email,
+        passwordHash: passwordHash,
+        roles: [Role.USER], 
+      })
+      .$returningId();
+
+    const user = await this.db.query.users.findFirst({
+      where: eq(users.id, newUser.id),
+    });
+
+    return this.signJwt(user!);
   }
 }
 
