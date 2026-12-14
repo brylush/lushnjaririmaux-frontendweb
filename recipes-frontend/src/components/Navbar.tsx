@@ -7,8 +7,10 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
 } from '@/components/ui/navigation-menu';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { useTheme } from '../contexts/theme';
+import { useAuth } from '../contexts/auth';
 
 const links = [
   { to: '/recipes', label: 'Recepten' },
@@ -30,8 +32,39 @@ function ThemeToggle() {
   );
 }
 
+function AuthButtons() {
+  const { isAuthed } = useAuth();
+
+  return isAuthed ? (
+    <Link
+      to='/logout'
+      className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+    >
+      Afmelden
+    </Link>
+  ) : (
+    <>
+      <Link to='/login' className={cn(buttonVariants({ size: 'sm' }))}>
+        Aanmelden
+      </Link>
+      <Link
+        to='/register'
+        className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+      >
+        Registreren
+      </Link>
+    </>
+  );
+}
+
 function NavMenu({ vertical = false }: { vertical?: boolean }) {
   const { pathname } = useLocation();
+  const { isAuthed } = useAuth();
+
+  // de pagina's achter PrivateRoute: links tonen heeft pas zin na aanmelden
+  if (!isAuthed) {
+    return null;
+  }
 
   return (
     <NavigationMenu>
@@ -63,6 +96,7 @@ export default function Navbar() {
         </Link>
         <div className='ml-auto hidden items-center gap-2 md:flex'>
           <NavMenu />
+          <AuthButtons />
           <ThemeToggle />
         </div>
         <button
@@ -76,7 +110,10 @@ export default function Navbar() {
       {isOpen && (
         <div className='border-t px-4 py-2 md:hidden'>
           <NavMenu vertical />
-          <ThemeToggle />
+          <div className='flex items-center gap-2 border-t pt-2'>
+            <AuthButtons />
+            <ThemeToggle />
+          </div>
         </div>
       )}
     </header>
