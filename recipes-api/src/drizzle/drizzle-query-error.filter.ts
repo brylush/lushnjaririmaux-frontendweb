@@ -26,6 +26,9 @@ export class DrizzleQueryErrorFilter implements ExceptionFilter {
             'An ingredient with this name already exists',
           );
         }
+        if (message.includes('idx_user_email_unique')) {
+          throw new ConflictException('A user with this email already exists');
+        }
         throw new ConflictException('This item already exists');
 
       case 'ER_NO_REFERENCED_ROW_2':
