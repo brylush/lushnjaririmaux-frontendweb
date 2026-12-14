@@ -8,10 +8,10 @@ import { ServerConfig, AuthConfig } from '../config/configuration';
 @Module({
   imports: [
     JwtModule.registerAsync({
-      inject: [ConfigService], 
-      global: true, 
+      inject: [ConfigService],
+      global: true,
       useFactory: (configService: ConfigService<ServerConfig>) => {
-        const authConfig = configService.get<AuthConfig>('auth')!; 
+        const authConfig = configService.get<AuthConfig>('auth')!;
 
         return {
           secret: authConfig.jwt.secret,
