@@ -7,6 +7,7 @@ import { DrizzleModule } from './drizzle/drizzle.module';
 import { HealthController } from './health/health.controller';
 import { RecipeModule } from './recipe/recipe.module';
 import { UserModule } from './user/user.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { UserModule } from './user/user.module';
     DrizzleModule,
     RecipeModule,
     UserModule,
+    AuthModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],
