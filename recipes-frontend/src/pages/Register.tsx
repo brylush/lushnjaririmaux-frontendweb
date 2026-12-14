@@ -1,7 +1,7 @@
 import * as z from 'zod';
 import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../contexts/auth';
 import Error from '../components/Error';
 import LabelInput from '../components/LabelInput';
@@ -98,6 +98,12 @@ export default function Register() {
                   type='password'
                 />
               </FieldGroup>
+              <p className='text-sm text-muted-foreground'>
+                Al een account?{' '}
+                <Link to='/login' className='underline underline-offset-4'>
+                  Meld je aan
+                </Link>
+              </p>
             </CardContent>
 
             <CardFooter className='flex justify-end gap-2'>
