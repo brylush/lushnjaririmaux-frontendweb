@@ -59,6 +59,12 @@ function AuthButtons() {
 
 function NavMenu({ vertical = false }: { vertical?: boolean }) {
   const { pathname } = useLocation();
+  const { isAuthed } = useAuth();
+
+  // de pagina's achter PrivateRoute: links tonen heeft pas zin na aanmelden
+  if (!isAuthed) {
+    return null;
+  }
 
   return (
     <NavigationMenu>
