@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import {
   type DatabaseProvider,
   InjectDrizzle,
@@ -8,6 +8,8 @@ import { ConfigService } from '@nestjs/config';
 import * as argon2 from 'argon2';
 import { AuthConfig, ServerConfig } from '../config/configuration';
 import { User } from '../types/user';
+import { JwtPayload } from '../types/auth';
+
 
 @Injectable()
 export class AuthService {
@@ -42,6 +44,15 @@ export class AuthService {
       email: user.email,
       roles: user.roles,
     });
+  }
+    async verifyJwt(token: string): Promise<JwtPayload> {
+    const payload = await this.jwtService.verifyAsync<JwtPayload>(token);
+
+    if (!payload) {
+      throw new UnauthorizedException('Invalid authentication token');
+    }
+
+    return payload;
   }
 }
 
