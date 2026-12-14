@@ -10,6 +10,7 @@ import configuration from './config/configuration';
 import { DrizzleModule } from './drizzle/drizzle.module';
 import { HealthController } from './health/health.controller';
 import { RecipeModule } from './recipe/recipe.module';
+import { IngredientModule } from './ingredient/ingredient.module';
 import { SessionModule } from './session/session.module';
 import { UserModule } from './user/user.module';
 
@@ -21,6 +22,7 @@ import { UserModule } from './user/user.module';
     }),
     DrizzleModule,
     RecipeModule,
+    IngredientModule,
     UserModule,
     AuthModule,
     SessionModule,
