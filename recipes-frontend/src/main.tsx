@@ -10,14 +10,23 @@ import NotFound from './pages/NotFound';
 import IngredientList from './pages/ingredients/IngredientList';
 import AddOrEditIngredient from './pages/ingredients/AddOrEditIngredient';
 import ThemeProvider from './contexts/theme/Theme.context';
+import AuthProvider from './contexts/auth/Auth.context';
+import PrivateRoute from './components/PrivateRoute';
+import Login from './pages/Login';
+import Logout from './pages/Logout';
+import Register from './pages/Register';
 
 const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
       { path: '/', element: <Navigate replace to='/recipes' /> },
+      { path: '/login', element: <Login /> },
+      { path: '/logout', element: <Logout /> },
+      { path: '/register', element: <Register /> },
       {
         path: '/recipes',
+        element: <PrivateRoute />,
         children: [
           { index: true, element: <RecipeList /> },
           { path: ':id', element: <RecipeDetail /> },
@@ -27,6 +36,7 @@ const router = createBrowserRouter([
       },
       {
         path: '/ingredients',
+        element: <PrivateRoute />,
         children: [
           { index: true, element: <IngredientList /> },
           { path: 'add', element: <AddOrEditIngredient /> },
@@ -40,8 +50,10 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider>
-      <RouterProvider router={router} />
-    </ThemeProvider>
+    <AuthProvider>
+      <ThemeProvider>
+        <RouterProvider router={router} />
+      </ThemeProvider>
+    </AuthProvider>
   </StrictMode>,
 );
