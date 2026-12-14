@@ -8,6 +8,13 @@
       "when": 1796991180872,
       "tag": "0000_long_red_hulk",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1797174026632,
+      "tag": "0001_lyrical_ma_gnuci",
+      "breakpoints": true
     }
   ]
 }
