@@ -25,7 +25,21 @@ Ik verwacht dat volgende software reeds geïnstalleerd is:
 
 ## Opstarten
 
-> Schrijf hier hoe we de applicatie starten (.env bestanden aanmaken, commando's om uit te voeren...)
+Maak een bestand `.env` aan in de map `recipes-frontend` met de URL van de API:
+
+```ini
+VITE_API_URL='http://localhost:3000/api'
+```
+
+Start daarna de front-end (de back-end moet draaien):
+
+```bash
+cd recipes-frontend
+pnpm install
+pnpm dev
+```
+
+De recepten en ingrediënten zijn enkel zichtbaar na het aanmelden. Maak een account aan via **Registreren**, of meld aan met een gebruiker uit de seed van de back-end (bv. `pieter.vanderhelst@hogent.be` met wachtwoord `12345678`).
 
 ## Testen
 
