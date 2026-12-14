@@ -8,6 +8,7 @@ import { HealthController } from './health/health.controller';
 import { RecipeModule } from './recipe/recipe.module';
 import { UserModule } from './user/user.module';
 import { AuthModule } from './auth/auth.module';
+import { SessionModule } from './session/session.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { AuthModule } from './auth/auth.module';
     RecipeModule,
     UserModule,
     AuthModule,
+    SessionModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],
