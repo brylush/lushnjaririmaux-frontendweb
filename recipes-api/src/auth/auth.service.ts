@@ -9,6 +9,10 @@ import * as argon2 from 'argon2';
 import { AuthConfig, ServerConfig } from '../config/configuration';
 import { User } from '../types/user';
 import { JwtPayload } from '../types/auth';
+import { LoginRequestDto } from '../session/session.dto';
+import { users } from '../drizzle/schema';
+import { eq } from 'drizzle-orm';
+
 
 
 @Injectable()
@@ -53,6 +57,31 @@ export class AuthService {
     }
 
     return payload;
+  }
+
+    async login({ email, password }: LoginRequestDto): Promise<string> {
+    const user = await this.db.query.users.findFirst({
+      where: eq(users.email, email),
+    });
+
+    if (!user) {
+      throw new UnauthorizedException(
+        'The given email and password do not match',
+      );
+    }
+
+    const passwordValid = await this.verifyPassword(
+      password,
+      user.passwordHash,
+    );
+
+    if (!passwordValid) {
+      throw new UnauthorizedException(
+        'The given email and password do not match',
+      );
+    }
+
+    return this.signJwt(user); // 👈 5
   }
 }
 
