@@ -23,6 +23,16 @@ export default (): ServerConfig => ({
       issuer: process.env.AUTH_JWT_ISSUER || 'recipes.local',
     },
   },
+  storage: {
+    endPoint: process.env.STORAGE_ENDPOINT || 'localhost',
+    port: parseInt(process.env.STORAGE_PORT || '9000'),
+    useSSL: process.env.STORAGE_USE_SSL === 'true',
+    accessKey: process.env.STORAGE_ACCESS_KEY || '',
+    secretKey: process.env.STORAGE_SECRET_KEY || '',
+    bucket: process.env.STORAGE_BUCKET || 'recipe-images',
+    // URL waarop de browser de foto's ophaalt (kan verschillen van endPoint, bv. achter een proxy)
+    publicUrl: process.env.STORAGE_PUBLIC_URL || 'http://localhost:9000',
+  },
 });
 
 export interface ServerConfig {
@@ -31,6 +41,7 @@ export interface ServerConfig {
   cors: CorsConfig;
   database: DatabaseConfig;
   auth: AuthConfig;
+  storage: StorageConfig;
 }
 
 export interface CorsConfig {
@@ -54,4 +65,14 @@ export interface AuthConfig {
   timeCost: number;
   memoryCost: number;
   jwt: JwtConfig;
+}
+
+export interface StorageConfig {
+  endPoint: string;
+  port: number;
+  useSSL: boolean;
+  accessKey: string;
+  secretKey: string;
+  bucket: string;
+  publicUrl: string;
 }
