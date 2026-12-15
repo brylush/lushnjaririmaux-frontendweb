@@ -4,7 +4,7 @@ import {
   type DatabaseProvider,
   InjectDrizzle,
 } from '../drizzle/drizzle.provider';
-import { recipes } from '../drizzle/schema';
+import { recipeIngredients, recipes, recipeTags } from '../drizzle/schema';
 import { StorageService } from '../storage/storage.service';
 import {
   CreateRecipeRequestDto,
@@ -12,8 +12,13 @@ import {
   RecipeResponseDto,
   UpdateRecipeRequestDto,
 } from './recipe.dto';
+import { TagResponseDto } from '../tag/tag.dto';
 
 type Recipe = typeof recipes.$inferSelect;
+type RecipeWithTags = Recipe & { tags: { tag: TagResponseDto }[] };
+type Transaction = Parameters<
+  Parameters<DatabaseProvider['transaction']>[0]
+>[0];
 
 @Injectable()
 export class RecipeService {
@@ -26,11 +31,36 @@ export class RecipeService {
   ) {}
 
   // de databank kent enkel de sleutel, de client krijgt een bruikbare URL
-  private toResponse({ imageKey, ...recipe }: Recipe): RecipeResponseDto {
+  private toListItem({ imageKey, tags, ...recipe }: RecipeWithTags) {
     return {
       ...recipe,
       imageUrl: imageKey ? this.storageService.getUrl(imageKey) : null,
+      tags: tags.map(({ tag }) => tag),
     };
+  }
+
+  // tussentabellen hebben geen eigen service: ze worden samen met het recept bewaard
+  private async insertRelations(
+    tx: Transaction,
+    recipeId: number,
+    { ingredients, tagIds }: UpdateRecipeRequestDto,
+  ): Promise<void> {
+    // Drizzle aanvaardt geen insert met een lege array
+    if (ingredients?.length) {
+      await tx.insert(recipeIngredients).values(
+        ingredients.map(({ ingredientId, amount, unit }) => ({
+          recipeId,
+          ingredientId,
+          amount,
+          unit,
+        })),
+      );
+    }
+    if (tagIds?.length) {
+      await tx
+        .insert(recipeTags)
+        .values(tagIds.map((tagId) => ({ recipeId, tagId })));
+    }
   }
 
   private async findOrThrow(id: number): Promise<Recipe> {
@@ -55,28 +85,79 @@ export class RecipeService {
   }
 
   async getAll(): Promise<RecipeListResponseDto> {
-    const items = await this.db.query.recipes.findMany();
-    return { items: items.map((recipe) => this.toResponse(recipe)) };
+    const items = await this.db.query.recipes.findMany({
+      with: { tags: { columns: {}, with: { tag: true } } },
+    });
+    return { items: items.map((recipe) => this.toListItem(recipe)) };
   }
 
   async getById(id: number): Promise<RecipeResponseDto> {
-    return this.toResponse(await this.findOrThrow(id));
+    const recipe = await this.db.query.recipes.findFirst({
+      where: eq(recipes.id, id),
+      with: {
+        tags: { columns: {}, with: { tag: true } },
+        ingredients: {
+          columns: { amount: true, unit: true },
+          with: { ingredient: true },
+        },
+      },
+    });
+
+    if (!recipe) {
+      throw new NotFoundException('No recipe with this id exists');
+    }
+
+    const { ingredients, ...rest } = recipe;
+    return {
+      ...this.toListItem(rest),
+      ingredients: ingredients.map(({ ingredient, amount, unit }) => ({
+        ...ingredient,
+        amount,
+        unit,
+      })),
+    };
   }
 
-  async create(recipe: CreateRecipeRequestDto): Promise<RecipeResponseDto> {
-    const [newRecipe] = await this.db
-      .insert(recipes)
-      .values(recipe)
-      .$returningId();
+  async create(dto: CreateRecipeRequestDto): Promise<RecipeResponseDto> {
+    const { name, description, servings } = dto;
 
-    return this.getById(newRecipe.id);
+    // transactie: bij een onbekend ingrediënt of tag blijft er geen half recept achter
+    const id = await this.db.transaction(async (tx) => {
+      const [newRecipe] = await tx
+        .insert(recipes)
+        .values({ name, description, servings })
+        .$returningId();
+      await this.insertRelations(tx, newRecipe.id, dto);
+      return newRecipe.id;
+    });
+
+    return this.getById(id);
   }
 
   async updateById(
     id: number,
-    recipe: UpdateRecipeRequestDto,
+    dto: UpdateRecipeRequestDto,
   ): Promise<RecipeResponseDto> {
-    await this.db.update(recipes).set(recipe).where(eq(recipes.id, id));
+    const { name, description, servings, ingredients, tagIds } = dto;
+    await this.findOrThrow(id);
+
+    await this.db.transaction(async (tx) => {
+      await tx
+        .update(recipes)
+        .set({ name, description, servings })
+        .where(eq(recipes.id, id));
+
+      // meegegeven relaties worden volledig vervangen
+      if (ingredients) {
+        await tx
+          .delete(recipeIngredients)
+          .where(eq(recipeIngredients.recipeId, id));
+      }
+      if (tagIds) {
+        await tx.delete(recipeTags).where(eq(recipeTags.recipeId, id));
+      }
+      await this.insertRelations(tx, id, dto);
+    });
 
     return this.getById(id);
   }
