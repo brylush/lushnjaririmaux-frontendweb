@@ -23,6 +23,8 @@ export const recipes = mysqlTable('recipes', {
   name: varchar('name', { length: 255 }).notNull(),
   description: text('description').notNull(),
   servings: int('servings', { unsigned: true }).notNull(),
+  // sleutel van de foto in de opslag (niet de volledige URL: die hangt af van de omgeving)
+  imageKey: varchar('image_key', { length: 255 }),
 });
 
 export const ingredients = mysqlTable('ingredients', {

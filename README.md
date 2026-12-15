@@ -62,6 +62,8 @@ DATABASE_URL=mysql://devusr:devpwd@localhost:3307/recipes?allowPublicKeyRetrieva
 CORS_ORIGINS=["http://localhost:5173"]
 CORS_MAX_AGE=10800
 AUTH_JWT_SECRET=<een lange willekeurige string>
+STORAGE_ACCESS_KEY=devstorage
+STORAGE_SECRET_KEY=devstoragepwd
 ```
 
 `AUTH_JWT_SECRET` is verplicht: zonder secret kan de API geen tokens aanmaken (aanmelden en registreren geven dan een 500). Genereer er een met `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
@@ -80,6 +82,16 @@ pnpm start:dev
 ```
 
 De seed maakt gebruikers aan met wachtwoord `12345678`, onder wie een admin (`thomas.aelbrecht@hogent.be`).
+
+### Foto's (RustFS)
+
+Receptfoto's worden met Multer ontvangen en bewaard in [RustFS](https://rustfs.com), een S3-compatibele objectopslag die `docker compose up -d` mee opstart. De API maakt de bucket zelf aan bij het opstarten.
+
+- Uploaden: `PUT /api/recipes/:id/image` met `multipart/form-data` en het bestand in het veld `image` (JPEG, PNG of WebP, max. 5 MB)
+- Verwijderen: `DELETE /api/recipes/:id/image`
+- Webconsole: <http://localhost:9001/rustfs/console/> (aanmelden met `devstorage` / `devstoragepwd`)
+
+`STORAGE_ACCESS_KEY` en `STORAGE_SECRET_KEY` moeten overeenkomen met `RUSTFS_ACCESS_KEY` en `RUSTFS_SECRET_KEY` in `docker-compose.yml`. Optioneel: `STORAGE_ENDPOINT` (`localhost`), `STORAGE_PORT` (9000), `STORAGE_USE_SSL` (`false`), `STORAGE_BUCKET` (`recipe-images`) en `STORAGE_PUBLIC_URL` (`http://localhost:9000`, de URL waarop de browser de foto's ophaalt).
 
 ## Testen
 

@@ -19,6 +19,7 @@ export class UpdateRecipeRequestDto extends CreateRecipeRequestDto {}
 
 export class RecipeResponseDto extends CreateRecipeRequestDto {
   id: number;
+  imageUrl: string | null;
 }
 
 export class RecipeListResponseDto {

@@ -15,6 +15,13 @@
       "when": 1797174026632,
       "tag": "0001_lyrical_ma_gnuci",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1797273653697,
+      "tag": "0002_recipe_image",
+      "breakpoints": true
     }
   ]
 }
