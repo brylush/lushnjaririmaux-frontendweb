@@ -23,7 +23,7 @@ async function resetDatabase() {
   await db.delete(schema.tags);
   await db.delete(schema.ingredients);
   await db.delete(schema.recipes);
-  await db.delete(schema.users)
+  await db.delete(schema.users);
 
   console.log('✅ Database reset completed\n');
 }
@@ -132,48 +132,47 @@ async function main() {
   await seedTags();
   await seedRecipeIngredients();
   await seedRecipeTags();
-  
 
   console.log('🎉 Database seeding completed successfully!');
 }
 
-async function hashPassword(password: string) : Promise<string> {
+async function hashPassword(password: string): Promise<string> {
   return argon2.hash(password, {
     type: argon2.argon2id,
     hashLength: 32,
     timeCost: 2,
-    memoryCost: 2 ** 16
-  })
-} 
+    memoryCost: 2 ** 16,
+  });
+}
 
 async function seedUsers() {
-  console.log("Seeding users")
+  console.log('Seeding users');
 
   await db.insert(schema.users).values([
-        {
+    {
       id: 1,
       name: 'Thomas Aelbrecht',
-      email: 'thomas.aelbrecht@hogent.be', 
-      passwordHash: await hashPassword('12345678'), 
+      email: 'thomas.aelbrecht@hogent.be',
+      passwordHash: await hashPassword('12345678'),
       roles: [Role.ADMIN, Role.USER],
     },
     {
       id: 2,
       name: 'Pieter Van Der Helst',
       email: 'pieter.vanderhelst@hogent.be',
-      passwordHash: await hashPassword('12345678'), 
-      roles: [Role.USER], 
+      passwordHash: await hashPassword('12345678'),
+      roles: [Role.USER],
     },
     {
       id: 3,
       name: 'Karine Samyn',
-      email: 'karine.samyn@hogent.be', 
+      email: 'karine.samyn@hogent.be',
       passwordHash: await hashPassword('12345678'),
-      roles: [Role.USER], 
+      roles: [Role.USER],
     },
   ]);
 
-  console.log("Seeding done")
+  console.log('Seeding done');
 }
 
 main()

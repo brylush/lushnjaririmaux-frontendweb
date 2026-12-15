@@ -53,7 +53,33 @@ De recepten en ingrediënten zijn enkel zichtbaar na het aanmelden. Maak een acc
 
 ## Opstarten
 
-> Schrijf hier hoe we de applicatie starten (.env bestanden aanmaken, commando's om uit te voeren...)
+Maak een bestand `.env` aan in de map `recipes-api`:
+
+```ini
+NODE_ENV=development
+PORT=3000
+DATABASE_URL=mysql://devusr:devpwd@localhost:3307/recipes?allowPublicKeyRetrieval=true
+CORS_ORIGINS=["http://localhost:5173"]
+CORS_MAX_AGE=10800
+AUTH_JWT_SECRET=<een lange willekeurige string>
+```
+
+`AUTH_JWT_SECRET` is verplicht: zonder secret kan de API geen tokens aanmaken (aanmelden en registreren geven dan een 500). Genereer er een met `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+
+Optioneel (de standaardwaarde staat tussen haakjes): `AUTH_JWT_EXPIRATION_INTERVAL` (3600 seconden), `AUTH_JWT_AUDIENCE` en `AUTH_JWT_ISSUER` (`recipes.local`), `AUTH_HASH_LENGTH` (32), `AUTH_HASH_TIME_COST` (6) en `AUTH_HASH_MEMORY_COST` (65536).
+
+Start daarna de databank, voer de migraties en de seed uit en start de API:
+
+```bash
+cd recipes-api
+pnpm install
+docker compose up -d
+pnpm db:migrate
+pnpm db:seed
+pnpm start:dev
+```
+
+De seed maakt gebruikers aan met wachtwoord `12345678`, onder wie een admin (`thomas.aelbrecht@hogent.be`).
 
 ## Testen
 

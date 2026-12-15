@@ -6,7 +6,11 @@ import {
   InjectDrizzle,
 } from '../drizzle/drizzle.provider';
 import { users } from '../drizzle/schema';
-import { PublicUserResponseDto, UserListResponseDto } from './user.dto';
+import {
+  PublicUserResponseDto,
+  UpdateUserRequestDto,
+  UserListResponseDto,
+} from './user.dto';
 
 @Injectable()
 export class UserService {
@@ -37,5 +41,24 @@ export class UserService {
     return plainToInstance(PublicUserResponseDto, user, {
       excludeExtraneousValues: true,
     });
+  }
+
+  async updateById(
+    id: number,
+    user: UpdateUserRequestDto,
+  ): Promise<PublicUserResponseDto> {
+    // een bestaand e-mailadres geeft ER_DUP_ENTRY: de DrizzleQueryErrorFilter maakt er 409 van
+    await this.db.update(users).set(user).where(eq(users.id, id));
+
+    // getById gooit 404 als het id niet bestaat
+    return this.getById(id);
+  }
+
+  async deleteById(id: number): Promise<void> {
+    const [result] = await this.db.delete(users).where(eq(users.id, id));
+
+    if (result.affectedRows === 0) {
+      throw new NotFoundException('No user with this id exists');
+    }
   }
 }

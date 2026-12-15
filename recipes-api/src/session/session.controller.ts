@@ -3,15 +3,15 @@ import { AuthService } from '../auth/auth.service';
 import { LoginRequestDto, LoginResponseDto } from './session.dto';
 import { Public } from '../auth/decorators/public.decorator';
 
-@Controller('sessions') 
+@Controller('sessions')
 export class SessionController {
   constructor(private authService: AuthService) {}
 
   @Public()
-  @Post() 
-  @HttpCode(HttpStatus.OK) 
+  @Post()
+  @HttpCode(HttpStatus.OK)
   async signIn(@Body() loginDto: LoginRequestDto): Promise<LoginResponseDto> {
-    const token = await this.authService.login(loginDto); 
-    return { token }; 
+    const token = await this.authService.login(loginDto);
+    return { token };
   }
 }

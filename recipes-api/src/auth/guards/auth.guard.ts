@@ -14,11 +14,10 @@ import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 export class AuthGuard implements CanActivate {
   constructor(
     private authService: AuthService,
-    private reflector: Reflector, 
+    private reflector: Reflector,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
       context.getHandler(),
       context.getClass(),
@@ -26,7 +25,7 @@ export class AuthGuard implements CanActivate {
     if (isPublic) {
       return true;
     }
-    
+
     const request = context.switchToHttp().getRequest();
     const token = this.extractTokenFromHeader(request);
     if (!token) {
@@ -34,10 +33,8 @@ export class AuthGuard implements CanActivate {
     }
 
     try {
-      
       const payload = await this.authService.verifyJwt(token);
 
-      
       request.user = {
         id: payload.sub,
         roles: payload.roles,
@@ -49,10 +46,9 @@ export class AuthGuard implements CanActivate {
       }
       throw new UnauthorizedException('Invalid authentication token');
     }
-    return true; 
+    return true;
   }
 
-  
   private extractTokenFromHeader(request: Request): string | undefined {
     const [type, token] = request.headers.authorization?.split(' ') ?? [];
     return type === 'Bearer' ? token : undefined;

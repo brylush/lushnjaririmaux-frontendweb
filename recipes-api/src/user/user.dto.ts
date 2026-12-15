@@ -20,7 +20,6 @@ export class UserListResponseDto {
   items: PublicUserResponseDto[];
 }
 
-
 export class UpdateUserRequestDto implements Pick<
   CreateUser,
   'name' | 'email'
@@ -34,7 +33,6 @@ export class UpdateUserRequestDto implements Pick<
   @IsEmail()
   email: string;
 }
-
 
 export class RegisterUserRequestDto implements Pick<
   CreateUser,

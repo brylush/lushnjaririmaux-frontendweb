@@ -2,9 +2,9 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import {
   type DatabaseProvider,
   InjectDrizzle,
-} from '../drizzle/drizzle.provider'; 
-import { JwtService } from '@nestjs/jwt'; 
-import { ConfigService } from '@nestjs/config'; 
+} from '../drizzle/drizzle.provider';
+import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
 import * as argon2 from 'argon2';
 import { AuthConfig, ServerConfig } from '../config/configuration';
 import { User } from '../types/user';
@@ -14,21 +14,17 @@ import { users } from '../drizzle/schema';
 import { eq } from 'drizzle-orm';
 import { RegisterUserRequestDto } from '../user/user.dto';
 
-
-
-
 @Injectable()
 export class AuthService {
   constructor(
     @InjectDrizzle()
-    private readonly db: DatabaseProvider, 
-    private readonly jwtService: JwtService, 
-    private readonly configService: ConfigService<ServerConfig>, 
+    private readonly db: DatabaseProvider,
+    private readonly jwtService: JwtService,
+    private readonly configService: ConfigService<ServerConfig>,
   ) {}
 
-
-   async hashPassword(password: string): Promise<string> {
-    const authConfig = this.configService.get<AuthConfig>('auth')!; 
+  async hashPassword(password: string): Promise<string> {
+    const authConfig = this.configService.get<AuthConfig>('auth')!;
 
     return argon2.hash(password, {
       type: argon2.argon2id,
@@ -38,11 +34,9 @@ export class AuthService {
     });
   }
 
-
-    async verifyPassword(password: string, hash: string): Promise<boolean> {
+  async verifyPassword(password: string, hash: string): Promise<boolean> {
     return await argon2.verify(hash, password);
   }
- 
 
   private async signJwt(user: User): Promise<string> {
     return this.jwtService.signAsync({
@@ -51,17 +45,12 @@ export class AuthService {
       roles: user.roles,
     });
   }
-    async verifyJwt(token: string): Promise<JwtPayload> {
-    const payload = await this.jwtService.verifyAsync<JwtPayload>(token);
-
-    if (!payload) {
-      throw new UnauthorizedException('Invalid authentication token');
-    }
-
-    return payload;
+  async verifyJwt(token: string): Promise<JwtPayload> {
+    // verifyAsync gooit zelf een fout bij een ongeldige of verlopen token
+    return this.jwtService.verifyAsync<JwtPayload>(token);
   }
 
-    async login({ email, password }: LoginRequestDto): Promise<string> {
+  async login({ email, password }: LoginRequestDto): Promise<string> {
     const user = await this.db.query.users.findFirst({
       where: eq(users.email, email),
     });
@@ -83,10 +72,10 @@ export class AuthService {
       );
     }
 
-    return this.signJwt(user); 
+    return this.signJwt(user);
   }
 
-   async register({
+  async register({
     name,
     email,
     password,
@@ -99,7 +88,7 @@ export class AuthService {
         name,
         email,
         passwordHash: passwordHash,
-        roles: [Role.USER], 
+        roles: [Role.USER],
       })
       .$returningId();
 
@@ -110,4 +99,3 @@ export class AuthService {
     return this.signJwt(user!);
   }
 }
-
