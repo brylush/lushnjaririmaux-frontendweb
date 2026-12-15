@@ -83,6 +83,24 @@ pnpm start:dev
 
 De seed maakt gebruikers aan met wachtwoord `12345678`, onder wie een admin (`thomas.aelbrecht@hogent.be`).
 
+### Ingrediënten en tags van een recept
+
+Ingrediënten en tags beheer je via `/api/ingredients` en `/api/tags`. Je koppelt ze aan een recept in de body van `POST /api/recipes` of `PUT /api/recipes/:id`:
+
+```json
+{
+  "name": "Spaghetti bolognese",
+  "description": "Klassieke pasta met tomatensaus en gehakt.",
+  "servings": 4,
+  "ingredients": [{ "ingredientId": 1, "amount": 400, "unit": "g" }],
+  "tagIds": [1]
+}
+```
+
+- `unit` is `g`, `kg`, `ml`, `l` of `stuk`; `amount` is een geheel getal
+- `ingredients` en `tagIds` zijn optioneel: laat je ze weg bij een `PUT`, dan blijven ze ongewijzigd; een lege array maakt ze leeg
+- `GET /api/recipes` geeft per recept de tags terug, `GET /api/recipes/:id` ook de ingrediënten
+
 ### Foto's (RustFS)
 
 Receptfoto's worden met Multer ontvangen en bewaard in [RustFS](https://rustfs.com), een S3-compatibele objectopslag die `docker compose up -d` mee opstart. De API maakt de bucket zelf aan bij het opstarten.
