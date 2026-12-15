@@ -26,6 +26,9 @@ export class DrizzleQueryErrorFilter implements ExceptionFilter {
             'An ingredient with this name already exists',
           );
         }
+        if (message.includes('idx_tag_name_unique')) {
+          throw new ConflictException('A tag with this name already exists');
+        }
         if (message.includes('idx_user_email_unique')) {
           throw new ConflictException('A user with this email already exists');
         }
@@ -34,6 +37,9 @@ export class DrizzleQueryErrorFilter implements ExceptionFilter {
       case 'ER_NO_REFERENCED_ROW_2':
         if (message.includes('recipe_ingredients_ingredient_id')) {
           throw new NotFoundException('No ingredient with this id exists');
+        }
+        if (message.includes('recipe_tags_tag_id')) {
+          throw new NotFoundException('No tag with this id exists');
         }
         throw error;
 
