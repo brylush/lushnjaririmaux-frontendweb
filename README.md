@@ -83,6 +83,12 @@ pnpm start:dev
 
 De seed maakt gebruikers aan met wachtwoord `12345678`, onder wie een admin (`thomas.aelbrecht@hogent.be`).
 
+### API-documentatie (Swagger)
+
+Als de API draait, vind je de Swagger UI op <http://localhost:3000/docs> en de OpenAPI-specificatie op <http://localhost:3000/docs-json>. Pas de poort aan als je een andere `PORT` gebruikt.
+
+Om de beveiligde routes uit te proberen: voer `POST /api/sessions` uit met een gebruiker uit de seed, kopieer het token uit de response en plak het bij **Authorize**.
+
 ### Ingrediënten en tags van een recept
 
 Ingrediënten en tags beheer je via `/api/ingredients` en `/api/tags`. Je koppelt ze aan een recept in de body van `POST /api/recipes` of `PUT /api/recipes/:id`:
