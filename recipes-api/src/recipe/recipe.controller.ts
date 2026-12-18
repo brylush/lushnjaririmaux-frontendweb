@@ -11,6 +11,7 @@ import {
   ParseIntPipe,
   Post,
   Put,
+  StreamableFile,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
@@ -25,9 +26,11 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiPayloadTooLargeResponse,
+  ApiProduces,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { Public } from '../auth/decorators/public.decorator';
 import { RecipeService } from './recipe.service';
 import {
   CreateRecipeRequestDto,
@@ -98,6 +101,22 @@ export class RecipeController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async deleteRecipe(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.recipeService.deleteById(id);
+  }
+
+  // publiek: een <img> in de browser kan geen token meesturen (de foto's waren al publiek leesbaar)
+  @Public()
+  @ApiOkResponse({ description: 'Get the image of a recipe' })
+  @ApiProduces('image/jpeg', 'image/png', 'image/webp')
+  @ApiBadRequestResponse({ description: 'Invalid id' })
+  @ApiNotFoundResponse({
+    description: 'Recipe not found or recipe has no image',
+  })
+  @Get(':id/image')
+  async getRecipeImage(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<StreamableFile> {
+    const { stream, contentType } = await this.recipeService.getImage(id);
+    return new StreamableFile(stream, { type: contentType });
   }
 
   // PUT: de foto is een deelresource die je vervangt (idempotent)

@@ -1,4 +1,7 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { Readable } from 'node:stream';
+import type { ServerConfig } from '../config/configuration';
 import { eq } from 'drizzle-orm';
 import {
   type DatabaseProvider,
@@ -23,18 +26,24 @@ type Transaction = Parameters<
 @Injectable()
 export class RecipeService {
   private readonly logger = new Logger(RecipeService.name);
+  private readonly publicUrl: string;
 
   constructor(
     @InjectDrizzle()
     private readonly db: DatabaseProvider,
     private readonly storageService: StorageService,
-  ) {}
+    configService: ConfigService<ServerConfig>,
+  ) {
+    this.publicUrl = configService.get('publicUrl', { infer: true })!;
+  }
 
-  // de databank kent enkel de sleutel, de client krijgt een bruikbare URL
+  // de databank kent enkel de sleutel, de client krijgt een URL naar GET /api/recipes/:id/image
   private toListItem({ imageKey, tags, ...recipe }: RecipeWithTags) {
     return {
       ...recipe,
-      imageUrl: imageKey ? this.storageService.getUrl(imageKey) : null,
+      imageUrl: imageKey
+        ? `${this.publicUrl}/api/recipes/${recipe.id}/image`
+        : null,
       tags: tags.map(({ tag }) => tag),
     };
   }
@@ -170,6 +179,18 @@ export class RecipeService {
     if (imageKey) {
       await this.removeImage(imageKey);
     }
+  }
+
+  async getImage(
+    id: number,
+  ): Promise<{ stream: Readable; contentType: string }> {
+    const { imageKey } = await this.findOrThrow(id);
+
+    if (!imageKey) {
+      throw new NotFoundException('This recipe has no image');
+    }
+
+    return this.storageService.download(imageKey);
   }
 
   async updateImage(

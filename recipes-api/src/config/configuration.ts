@@ -3,6 +3,8 @@ import type { LogLevel } from '@nestjs/common';
 export default (): ServerConfig => ({
   env: process.env.NODE_ENV || '',
   port: parseInt(process.env.PORT || '3000'),
+  // publieke URL van de API: foto-URL's wijzen hiernaar, want de opslag zelf is online niet bereikbaar
+  publicUrl: process.env.API_PUBLIC_URL || 'http://localhost:3000',
   log: {
     // JSON-array in .env, bv. ["log","error","warn","debug"]
     levels: process.env.LOG_LEVELS
@@ -40,14 +42,13 @@ export default (): ServerConfig => ({
     accessKey: process.env.STORAGE_ACCESS_KEY || '',
     secretKey: process.env.STORAGE_SECRET_KEY || '',
     bucket: process.env.STORAGE_BUCKET || 'recipe-images',
-    // URL waarop de browser de foto's ophaalt (kan verschillen van endPoint, bv. achter een proxy)
-    publicUrl: process.env.STORAGE_PUBLIC_URL || 'http://localhost:9000',
   },
 });
 
 export interface ServerConfig {
   env: string;
   port: number;
+  publicUrl: string;
   log: LogConfig;
   cors: CorsConfig;
   database: DatabaseConfig;
@@ -90,5 +91,4 @@ export interface StorageConfig {
   accessKey: string;
   secretKey: string;
   bucket: string;
-  publicUrl: string;
 }
