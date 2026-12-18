@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module';
 import { CorsConfig, ServerConfig } from './config/configuration';
 import { DrizzleQueryErrorFilter } from './drizzle/drizzle-query-error.filter';
+import { formatValidationErrors } from './lib/format-validation-errors';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -16,18 +17,10 @@ async function bootstrap() {
       forbidUnknownValues: true,
       transform: true,
       // fouten per veld groeperen: { details: { body: { name: [...] } } }
-      exceptionFactory: (errors) => {
-        const formattedErrors = errors.reduce(
-          (acc, err) => {
-            acc[err.property] = Object.values(err.constraints || {});
-            return acc;
-          },
-          {} as Record<string, string[]>,
-        );
-        return new BadRequestException({
-          details: { body: formattedErrors },
-        });
-      },
+      exceptionFactory: (errors) =>
+        new BadRequestException({
+          details: { body: formatValidationErrors(errors) },
+        }),
     }),
   );
   app.useGlobalFilters(new DrizzleQueryErrorFilter());
