@@ -1,5 +1,11 @@
 // zelfde vormen als de response-DTO's uit de API
 
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+}
+
 export interface Tag {
   id: number;
   name: string;
