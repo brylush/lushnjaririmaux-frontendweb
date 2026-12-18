@@ -1,65 +1,64 @@
 # Dossier
 
-> **Instructies:**
->
-> - Vul dit dossier volledig in en zorg ervoor dat alle links correct zijn
-> - In het geval je slechts één olod volgt, verwijder alle inhoud omtrent het andere olod uit dit document
-> - Lees [Markdown Cheatsheet](https://github.com/adam-p/markdown-here/wiki/Markdown-Cheatsheet) om te weten hoe een Markdown-bestand opgemaakt moet worden
-> - Verwijder alle instructies (lijnen die starten met >) wanneer je klaar bent
-
 ## 📋 Studentgegevens
 
-- **Student:** Voornaam Naam
-- **Studentennummer:** xxxxxxxx
-- **E-mailadres:** <voornaam.naam@student.hogent.be>
-- **Student:** Voornaam Naam
-- **Studentennummer:** xxxxxxxx
-- **E-mailadres:** <voornaam.naam@student.hogent.be>
-- **GitHub repository:** <LINK_NAAR_GITHUB_REPO>
+- **Student:** Leandro Rimaux
+- **Studentennummer:** 202303105
+- **E-mailadres:** <leandro.rimaux@student.hogent.be>
+- **Student:** Bryan Lushnjari
+- **Studentennummer:** 202408992
+- **E-mailadres:** <bryan.lushnjari@student.hogent.be>
+- **GitHub repository:** https://github.com/brylush/lushnjaririmaux-frontendweb
 - **Online versies:**
-  - **Back-end:** <LINK_NAAR_ONLINE_BACKEND>
-  - **Front-end:** <LINK_NAAR_ONLINE_FRONTEND>
+  - **Back-end:** https://ws19-webservices.vichogent.be/docs
+  - **Front-end:** https://ws19-frontendweb.vichogent.be
 
 ## 🔐 Logingegevens
 
-> **Instructies:**
->
-> - Vul de logingegevens in voor test accounts.
-> - Zorg ervoor dat deze accounts representatieve data bevatten.
-> - Voeg hieronder eventueel extra accounts toe voor administrators of andere rollen.
-
 ### Lokale omgeving
 
-- **E-mailadres**: <test@example.com>
-- **Wachtwoord**: testpassword
-- **Rol**: admin/user
+- **E-mailadres**: <sofie.willems@example.com>
+- **Wachtwoord**: 12345678
+- **Rol**: admin
+
+- **E-mailadres**: <jonas.peeters@example.com>
+- **Wachtwoord**: 12345678
+- **Rol**: user
 
 ### Online omgeving
 
-- **E-mailadres**: <test@example.com>
-- **Wachtwoord**: testpassword
-- **Rol**: admin/user
+- **E-mailadres**: <sofie.willems@example.com>
+- **Wachtwoord**: 12345678
+- **Rol**: admin
+
+- **E-mailadres**: <jonas.peeters@example.com>
+- **Wachtwoord**: 12345678
+- **Rol**: user
 
 ## 📖 Projectbeschrijving
 
-> **Instructie:** Beschrijf hier duidelijk en beknopt waarover jouw project gaat. Wat is het doel? Wie is de doelgroep? Welke functionaliteiten biedt het?
+**Onze webapplicatie** is bedoelt voor als je je recepten wilt bijhouden, je maaltijden wilt plannen voor de week en automatisch dan je boodschappenlijstje te maken.
+**Het doel** is dus om makkelijker bij te houden wat je allemaal wil eten op een week, om snel je eigen recepten te zien en te kunnen inplannen en om ook snel te zien wat je allemaal in de winkel moet gaan halen.
+**De doelgroep** is iedereen die eigenlijk zelf thuis kookt en maaltijden op voorhand wilt plannen.
+**De functionaliteiten** zijn vooral dus je eigen recepten kunnen zien, aanmaken, bewerken, weekplanning kunnen zien, boodschappenlijstje, accounts om alles van jezelf bij te houden en ook PWA om het te kunnen installeren op je gsm voor snel de boodschappenlijst te zien in de winkel.
 
-[Beschrijf hier je project...]
+![ERD](erd.png)
 
-> **Instructie:** Voeg hier een afbeelding van jouw ERD toe en licht de belangrijkste entiteiten en relaties kort toe.
-
-![ERD](pad/naar/erd-afbeelding.png)
-
-[Korte toelichting bij het ERD...]
+De databank bevat 8 tabellen, waarvan 3 tussentabellen voor veel-op-veelrelaties.
+- **users**: de accounts. `roles` is een JSON-lijst (`user`, `admin`), het wachtwoord staat er enkel gehasht (argon2).
+- **recipes**: de recepten, gedeeld door alle gebruikers. `instructions` is een JSON-lijst met de bereidingsstappen in volgorde: een stap heeft geen eigen velden en geen zin zonder zijn recept, dus een aparte tabel zou enkel extra joins vragen. `image_key` verwijst naar de foto in RustFS (null = geen foto).
+- **ingredients** en **tags**: lijsten met een unieke naam, die je over recepten heen hergebruikt.
+- **recipe_ingredients** (veel-op-veel recept ↔ ingrediënt): met `amount` en `unit` (bv. 500 g). De samengestelde sleutel (recept, ingrediënt) zorgt dat een ingrediënt maar één keer per recept voorkomt. Een ingrediënt dat nog in een recept zit, kan niet verwijderd worden (`no action`). Een recept verwijderen verwijdert zijn ingrediëntlijnen mee (`cascade`).
+- **recipe_tags** (veel-op-veel recept ↔ tag): een tag of recept verwijderen haalt enkel de koppeling weg.
+- **meal_plans**: een weekplanning van één gebruiker (één-op-veel), die start op een maandag (`week_start`). Wordt een gebruiker verwijderd, dan verdwijnen zijn weekplanningen mee.
+- **meal_plan_recipes** (veel-op-veel weekplanning ↔ recept): welk recept op welke dag (`day` 1–7), voor hoeveel personen (`servings`). Uit deze tabel, samen met `recipe_ingredients`, maakt de API de boodschappenlijst: de hoeveelheden worden omgerekend van de porties van het recept naar het geplande aantal personen, en per ingrediënt opgeteld.
 
 ## ✅ Ontvankelijkheidscriteria
 
-- [ ] Het project van Web Services voldoet aan **alle** ontvankelijkheidscriteria zoals beschreven in de rubrics.
-- [ ] Het project van Front-end Web Development voldoet aan **alle** ontvankelijkheidscriteria zoals beschreven in de rubrics.
+- [x] Het project van Web Services voldoet aan **alle** ontvankelijkheidscriteria zoals beschreven in de rubrics.
+- [x] Het project van Front-end Web Development voldoet aan **alle** ontvankelijkheidscriteria zoals beschreven in de rubrics.
 
 ## 🚀 Extra technologieën
-
-> **Instructie:** Beschrijf welke extra technologieën je hebt gebruikt. Vermeld waarom je deze hebt gekozen.
 
 ### Front-end Web Development
 
@@ -70,85 +69,82 @@
 
 ### Web Services
 
-- <LINK_NAAR_NPM_PACKAGE>
-  - [Reden van keuze]
-- ...
+- [multer](https://www.npmjs.com/package/multer) (via `FileInterceptor` van `@nestjs/platform-express`) en [minio](https://www.npmjs.com/package/minio) met [RustFS](https://rustfs.com) als opslag (foto's uploaden)
+  - Bij elk recept kun je een foto opladen (JPEG, PNG of WebP, max. 5 MB). Een recept met een foto is veel herkenbaarder in het overzicht en op de weekplanning.
+  - Multer leest het bestand uit een `multipart/form-data`-request (`PUT /api/recipes/:id/image`). Een `ParseFilePipe` controleert het type en de grootte en geeft anders een 400 met een duidelijke foutboodschap.
+  - De foto's staan niet in MySQL maar in RustFS, een S3-compatibele objectopslag die als extra service in de docker-compose draait. Zo blijft de databank klein: in de tabel `recipes` staat enkel de sleutel (`image_key`). De `minio`-client praat met RustFS via de standaard S3-API, dus dezelfde code werkt ook met MinIO of Amazon S3.
+  - Elke upload krijgt een willekeurige naam (UUID), zodat namen niet te raden zijn en twee uploads nooit botsen. Een foto vervangen of verwijderen ruimt het oude bestand in de opslag op. De `StorageService` maakt de bucket automatisch aan bij het opstarten, zodat een lege opslag meteen werkt.
+  - De API geeft de foto terug via `GET /api/recipes/:id/image`. De opslag zelf is niet publiek bereikbaar. De URL krijgt een versie (`?v=...`), zodat de browser na het vervangen de nieuwe foto toont in plaats van de oude uit de cache.
+  - Waarom RustFS in plaats van MinIO: het officiële MinIO-image wordt niet meer verdeeld. RustFS is een drop-in vervanger die dezelfde S3-API spreekt.
 
 ## 🤔 Reflectie
 
-> **Instructie:** Reflecteer eerlijk over je leerproces en het project. Dit helpt zowel jezelf als de docenten om de cursus te verbeteren.
-
 **Wat heb je geleerd?**
 
-[Beschrijf je belangrijkste leermoment...]
+- **Leandro:** Hoe je een REST API in lagen opbouwt en veel-op-veelrelaties met extra kolommen modelleert, en hoe je een React-app met formulieren, SWR en Docker online zet.
+- **Bryan:** Hoe je een NestJS-project opzet en routes beveiligt met JWT, guards en rollen.
 
 **Wat vond je goed aan dit project?**
 
-[Positieve aspecten...]
+- **Leandro:** Dat het een echt bruikbare app is geworden: van recept tot boodschappenlijst.
+- **Bryan:** Dat we zelf een onderwerp konden kiezen en de boodschappenlijst echt iets doet.
 
 **Wat zou je anders doen?**
 
-[Verbeterpunten voor jezelf...]
+- **Leandro:** Vroeger beginnen dat alles goed optijd afgeraakt.
+- **Bryan:** Vroeger beginnen dat alles goed optijd afgeraakt.
 
 **Wat waren de grootste uitdagingen?**
 
-[Moeilijkheden die je bent tegengekomen...]
+- **Leandro:** De foto-upload met een aparte opslag en het online zetten op vichogent, met CORS en Docker.
+- **Bryan:** De authenticatie en autorisatie correct krijgen op alle routes.
 
 **Wat zou je behouden aan de cursus?**
 
-[Wat werkt goed...]
+- **Leandro:** De opbouw per hoofdstuk met een voorbeeldapplicatie die je stap voor stap volgt.
+- **Bryan:** De duidelijke uitleg van authenticatie en testen.
 
 **Wat zou je toevoegen/aanpassen?**
 
-[Suggesties voor verbetering...]
-
+- **Leandro:** Meer uitleg over het online zetten.
+- **Bryan:** Meer uitleg over het online zetten.
 ### Reflectie groepswerk
-
-> **Instructies:**
->
-> - Vul dit eerlijk in, we controleren ook de GitHub contributions en pull requests.
 
 **Hoe verliep het groepswerk?**
 
-> **Instructie:** Vink voor elk groepslid één van de drie opties aan door een 'x' tussen de vierkante haken te plaatsen: `[x]`
-
-- **[Naam student 1]:**
+- **[Leandro]:**
 
   - [ ] Ik heb minder bijgedragen dan mijn groepsgenoot
-  - [ ] Ik heb evenveel bijgedragen als mijn groepsgenoot
+  - [x] Ik heb evenveel bijgedragen als mijn groepsgenoot
   - [ ] Ik heb meer bijgedragen dan mijn groepsgenoot
 
-- **[Naam student 2]:**
+- **[Bryan]:**
   - [ ] Ik heb minder bijgedragen dan mijn groepsgenoot
-  - [ ] Ik heb evenveel bijgedragen als mijn groepsgenoot
+  - [x] Ik heb evenveel bijgedragen als mijn groepsgenoot
   - [ ] Ik heb meer bijgedragen dan mijn groepsgenoot
 
 **Welke functionaliteiten heeft elk groepslid toegevoegd voor Web Services?**
 
-> **Instructie:** Geef per persoon een duidelijk overzicht van wat die heeft geïmplementeerd voor het project voor het olod Web Services.
-
-- **[Naam student 1]:**
-
-  - [Bijvoorbeeld: Gebruikersregistratie en login systeem]
-  - [Bijvoorbeeld: Dashboard met overzicht functionaliteit]
-  - [Bijvoorbeeld: Integratietesten voor product endpoints]
-
-- **[Naam student 2]:**
-  - [Bijvoorbeeld: Productcatalogus met zoek- en filterfunctionaliteit]
-  - [Bijvoorbeeld: Winkelwagen en checkout proces]
-  - [Bijvoorbeeld: Integratietesten voor winkelwagen endpoints]
+- **[Leandro]:**
+  - Datalaag met Drizzle: schema, migraties (ook bij het opstarten), seed en connectie die sluit bij afsluiten
+  - CRUD voor ingrediënten en tags, en recepten met ingrediënten (hoeveelheid en eenheid), tags en bereidingsstappen
+  - Weekplanning (CRUD) en de boodschappenlijst-route op basis van de bouwfunctie
+  - Foto-upload met Multer en RustFS (extra technologie)(samengezeten)
+  - Gebruikers bijwerken en verwijderen, toegangscontrole (`CheckUserAccessGuard`, `me`) en duidelijke foutboodschappen (validatie, 409 bij duplicaten)
+  - Logging, CORS, API-documentatie met Swagger
+  - Integratietesten met Testcontainers voor alle entiteiten
+    
+- **[Bryan]:**
+  - Opzet van het NestJS-project, health-route en API-prefix
+  - Eerste receptmodule: DTO's en CRUD-routes (nog met mock data)
+  - Boodschappenlijst: eenheden omrekenen en de functie die de lijst opbouwt (`buildShoppingList`)
+  - Foto-upload met Multer en RustFS (extra technologie)(samengezeten)
+  - Gebruikers en authenticatie: user-module, registreren, aanmelden met JWT (`POST /api/sessions`), guards en decorators (`@Public`, `@Roles`)
 
 **Welke functionaliteiten heeft elk groepslid toegevoegd voor Front-end Web Development?**
 
-> **Instructie:** Geef per persoon een duidelijk overzicht van wat die heeft geïmplementeerd voor het project voor het olod Front-end Web Development.
+- **[Leandro]:**
+  - Alleen gedaan
 
-- **[Naam student 1]:**
-
-  - [Bijvoorbeeld: Gebruikersregistratie en login systeem]
-  - [Bijvoorbeeld: Dashboard met overzicht functionaliteit]
-  - [Bijvoorbeeld: Integratietesten voor product endpoints]
-
-- **[Naam student 2]:**
-  - [Bijvoorbeeld: Productcatalogus met zoek- en filterfunctionaliteit]
-  - [Bijvoorbeeld: Winkelwagen en checkout proces]
-  - [Bijvoorbeeld: Integratietesten voor winkelwagen endpoints]
+- **[Bryan]:**
+  - Geen front-end
