@@ -18,7 +18,10 @@ import {
 import { TagResponseDto } from '../tag/tag.dto';
 
 type Recipe = typeof recipes.$inferSelect;
-type RecipeWithTags = Recipe & { tags: { tag: TagResponseDto }[] };
+// de lijst toont geen stappen: die horen bij de details
+type RecipeWithTags = Omit<Recipe, 'instructions'> & {
+  tags: { tag: TagResponseDto }[];
+};
 type Transaction = Parameters<
   Parameters<DatabaseProvider['transaction']>[0]
 >[0];
@@ -38,11 +41,12 @@ export class RecipeService {
   }
 
   // de databank kent enkel de sleutel, de client krijgt een URL naar GET /api/recipes/:id/image
+  // ?v= verandert bij een nieuwe foto: anders toont de browser de oude uit zijn cache
   private toListItem({ imageKey, tags, ...recipe }: RecipeWithTags) {
     return {
       ...recipe,
       imageUrl: imageKey
-        ? `${this.publicUrl}/api/recipes/${recipe.id}/image`
+        ? `${this.publicUrl}/api/recipes/${recipe.id}/image?v=${imageKey.split('/').pop()}`
         : null,
       tags: tags.map(({ tag }) => tag),
     };
@@ -95,6 +99,7 @@ export class RecipeService {
 
   async getAll(): Promise<RecipeListResponseDto> {
     const items = await this.db.query.recipes.findMany({
+      columns: { instructions: false },
       with: { tags: { columns: {}, with: { tag: true } } },
     });
     return { items: items.map((recipe) => this.toListItem(recipe)) };
@@ -116,9 +121,10 @@ export class RecipeService {
       throw new NotFoundException('No recipe with this id exists');
     }
 
-    const { ingredients, ...rest } = recipe;
+    const { ingredients, instructions, ...rest } = recipe;
     return {
       ...this.toListItem(rest),
+      instructions,
       ingredients: ingredients.map(({ ingredient, amount, unit }) => ({
         ...ingredient,
         amount,
@@ -128,13 +134,13 @@ export class RecipeService {
   }
 
   async create(dto: CreateRecipeRequestDto): Promise<RecipeResponseDto> {
-    const { name, description, servings } = dto;
+    const { name, description, servings, instructions = [] } = dto;
 
     // transactie: bij een onbekend ingrediënt of tag blijft er geen half recept achter
     const id = await this.db.transaction(async (tx) => {
       const [newRecipe] = await tx
         .insert(recipes)
-        .values({ name, description, servings })
+        .values({ name, description, servings, instructions })
         .$returningId();
       await this.insertRelations(tx, newRecipe.id, dto);
       return newRecipe.id;
@@ -147,13 +153,15 @@ export class RecipeService {
     id: number,
     dto: UpdateRecipeRequestDto,
   ): Promise<RecipeResponseDto> {
-    const { name, description, servings, ingredients, tagIds } = dto;
+    const { name, description, servings, instructions, ingredients, tagIds } =
+      dto;
     await this.findOrThrow(id);
 
     await this.db.transaction(async (tx) => {
       await tx
         .update(recipes)
-        .set({ name, description, servings })
+        // instructions undefined = Drizzle laat de kolom ongemoeid
+        .set({ name, description, servings, instructions })
         .where(eq(recipes.id, id));
 
       // meegegeven relaties worden volledig vervangen
