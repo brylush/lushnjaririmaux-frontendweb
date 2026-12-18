@@ -4,6 +4,7 @@ import {
   ValidationPipe,
 } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { Readable } from 'node:stream';
 import { AppModule } from '../../src/app.module';
 import { DrizzleQueryErrorFilter } from '../../src/drizzle/drizzle-query-error.filter';
 import { formatValidationErrors } from '../../src/lib/format-validation-errors';
@@ -15,7 +16,12 @@ export const storageMock = {
     Promise.resolve(`recipes/${file.originalname}`),
   ),
   remove: jest.fn(() => Promise.resolve()),
-  getUrl: jest.fn((key: string) => `http://storage.test/${key}`),
+  download: jest.fn(() =>
+    Promise.resolve({
+      stream: Readable.from([Buffer.from('foto')]),
+      contentType: 'image/jpeg',
+    }),
+  ),
 };
 
 // zelfde pipes en filters als in src/main.ts

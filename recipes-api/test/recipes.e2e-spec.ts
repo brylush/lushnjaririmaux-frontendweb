@@ -30,7 +30,7 @@ const SOUP = {
   name: 'Uiensoep',
   description: 'Soep met veel ui.',
   servings: 2,
-  imageUrl: 'http://storage.test/recipes/soep.jpg',
+  imageUrl: 'http://localhost:3000/api/recipes/2/image',
   tags: [{ id: 2, name: 'snel' }],
 };
 
@@ -322,6 +322,41 @@ describe('Recipes', () => {
     testAuthHeader(() => request(app.getHttpServer()).delete(`${url}/1`));
   });
 
+  describe('GET /api/recipes/:id/image', () => {
+    it('should 200 and return the image without being signed in', async () => {
+      const response = await request(app.getHttpServer()).get(`${url}/2/image`);
+
+      expect(response.statusCode).toBe(200);
+      expect(response.headers['content-type']).toBe('image/jpeg');
+      expect(response.body).toEqual(Buffer.from('foto'));
+      expect(storageMock.download).toHaveBeenCalledWith('recipes/soep.jpg');
+    });
+
+    it('should 404 when the recipe has no image', async () => {
+      const response = await request(app.getHttpServer()).get(`${url}/1/image`);
+
+      expect(response.statusCode).toBe(404);
+      expect(response.body.message).toBe('This recipe has no image');
+      expect(storageMock.download).not.toHaveBeenCalled();
+    });
+
+    it('should 404 for a recipe that does not exist', async () => {
+      const response = await request(app.getHttpServer()).get(
+        `${url}/123/image`,
+      );
+
+      expect(response.statusCode).toBe(404);
+    });
+
+    it('should 400 with an invalid id', async () => {
+      const response = await request(app.getHttpServer()).get(
+        `${url}/abc/image`,
+      );
+
+      expect(response.statusCode).toBe(400);
+    });
+  });
+
   describe('PUT /api/recipes/:id/image', () => {
     it('should 200, store the image and return its URL', async () => {
       const response = await request(app.getHttpServer())
@@ -331,7 +366,7 @@ describe('Recipes', () => {
 
       expect(response.statusCode).toBe(200);
       expect(response.body.imageUrl).toBe(
-        'http://storage.test/recipes/pasta.png',
+        'http://localhost:3000/api/recipes/1/image',
       );
       expect(storageMock.upload).toHaveBeenCalledTimes(1);
       expect(storageMock.remove).not.toHaveBeenCalled();
@@ -345,7 +380,7 @@ describe('Recipes', () => {
 
       expect(response.statusCode).toBe(200);
       expect(response.body.imageUrl).toBe(
-        'http://storage.test/recipes/nieuw.png',
+        'http://localhost:3000/api/recipes/2/image',
       );
       expect(storageMock.remove).toHaveBeenCalledWith('recipes/soep.jpg');
     });
