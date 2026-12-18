@@ -3,6 +3,8 @@ import useSWR from 'swr';
 import { getById } from '../../api';
 import IngredientForm from '../../components/ingredients/IngredientForm';
 import AsyncData from '../../components/AsyncData';
+import PageHeader from '../../components/PageHeader';
+import { Card, CardContent } from '@/components/ui/card';
 import type { Ingredient } from '../../types';
 
 export default function AddOrEditIngredient() {
@@ -17,11 +19,13 @@ export default function AddOrEditIngredient() {
 
   return (
     <>
-      <h1 className='mb-4 text-2xl font-bold'>
-        {id ? 'Ingrediënt bewerken' : 'Ingrediënt toevoegen'}
-      </h1>
+      <PageHeader title={id ? 'Ingrediënt bewerken' : 'Ingrediënt toevoegen'} />
       <AsyncData loading={isLoading} error={error}>
-        <IngredientForm ingredient={ingredient} />
+        <Card className='max-w-xl'>
+          <CardContent>
+            <IngredientForm ingredient={ingredient} />
+          </CardContent>
+        </Card>
       </AsyncData>
     </>
   );
