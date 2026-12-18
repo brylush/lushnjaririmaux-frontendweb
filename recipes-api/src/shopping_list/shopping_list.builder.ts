@@ -2,7 +2,10 @@ import { Ingredient, ShoppingListItemDto } from './shopping_list.dto';
 import { toBase, toDisplay } from './units';
 
 export function buildShoppingList(rows: Ingredient[]): ShoppingListItemDto[] {
-  const totals = new Map<string, { row: Ingredient; amount: number; unit: string }>();
+  const totals = new Map<
+    string,
+    { row: Ingredient; amount: number; unit: string }
+  >();
 
   for (const row of rows) {
     const scaled = (row.amount * row.plannedServings) / row.recipeServings;
