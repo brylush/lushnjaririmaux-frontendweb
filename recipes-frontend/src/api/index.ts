@@ -60,15 +60,31 @@ export const post = async <T, U>(
   return data;
 };
 
+// url = 'recipes/1': multipart, het veld heet 'image' zoals in de FileInterceptor van de API
+export const uploadImage = async (
+  url: string,
+  { arg: file }: { arg: File },
+): Promise<void> => {
+  const formData = new FormData();
+  formData.append('image', file);
+  await axios.put(`${url}/image`, formData);
+};
+
+export const deleteImage = async (url: string): Promise<void> => {
+  await axios.delete(`${url}/image`);
+};
+
 // met id: PUT /url/id (bijwerken), zonder id: POST /url (toevoegen)
 // id zit niet in de body: de API verwacht het enkel in de URL
-export async function save(
+// geeft de bewaarde entiteit terug, bv. om na het toevoegen naar de details te gaan
+export async function save<T = unknown>(
   url: string,
   { arg: { id, ...data } }: { arg: { id?: number } & Record<string, unknown> },
-): Promise<void> {
-  await axios({
+): Promise<T> {
+  const { data: saved } = await axios({
     method: id ? 'PUT' : 'POST',
     url: `${url}/${id ?? ''}`,
     data,
   });
+  return saved;
 }
