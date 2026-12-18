@@ -5,9 +5,11 @@ import useSWRMutation from 'swr/mutation';
 import { toast } from 'sonner';
 import RecipeCard from '../../components/recipes/RecipeCard';
 import AsyncData from '../../components/AsyncData';
+import PageHeader from '../../components/PageHeader';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { Plus, Search } from 'lucide-react';
 import { deleteById, getAll } from '../../api';
 import type { Recipe } from '../../types';
 
@@ -39,24 +41,34 @@ export default function RecipeList() {
 
   return (
     <>
-      <h1 className='mb-4 text-2xl font-bold'>Recepten</h1>
-      <div className='mb-4 flex flex-wrap justify-between gap-2'>
-        <div className='flex gap-2 sm:w-1/2'>
-          <Input
-            type='search'
-            placeholder='Zoek op naam…'
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
-          <Button variant='outline' onClick={() => setSearch(text)}>
-            Zoeken
-          </Button>
-        </div>
-
+      <PageHeader
+        title='Recepten'
+        description='Al je recepten op één plek, klaar om in te plannen.'
+      >
         <Link to='/recipes/add' className={cn(buttonVariants())}>
-          Recept toevoegen
+          <Plus /> Recept toevoegen
         </Link>
-      </div>
+      </PageHeader>
+
+      {/* form: zoeken kan ook met Enter */}
+      <form
+        className='mb-6 flex gap-2 sm:max-w-md'
+        onSubmit={(e) => {
+          e.preventDefault();
+          setSearch(text);
+        }}
+      >
+        <Input
+          type='search'
+          placeholder='Zoek op naam…'
+          aria-label='Zoek recepten op naam'
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
+        <Button type='submit' variant='outline'>
+          <Search /> Zoeken
+        </Button>
+      </form>
 
       <AsyncData
         loading={isLoading}
@@ -64,11 +76,14 @@ export default function RecipeList() {
         hasData={data !== undefined}
       >
         {filteredRecipes.length === 0 ? (
-          <p data-testid='no_recipes_message' className='text-center'>
+          <p
+            data-testid='no_recipes_message'
+            className='rounded-xl border border-dashed py-12 text-center text-muted-foreground'
+          >
             Geen recepten gevonden.
           </p>
         ) : (
-          <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
+          <div className='grid gap-6 sm:grid-cols-2 lg:grid-cols-3'>
             {filteredRecipes.map((recipe) => (
               <RecipeCard
                 key={recipe.id}

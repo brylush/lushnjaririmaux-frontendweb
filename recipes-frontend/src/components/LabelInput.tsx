@@ -32,6 +32,12 @@ export default function LabelInput({
             {...rest}
             id={name}
             type={type}
+            // leeg getalveld = NaN of undefined: toon een leeg veld i.p.v. een React-waarschuwing
+            value={
+              field.value === undefined || Number.isNaN(field.value)
+                ? ''
+                : field.value
+            }
             disabled={isSubmitting}
             onChange={(e) =>
               field.onChange(

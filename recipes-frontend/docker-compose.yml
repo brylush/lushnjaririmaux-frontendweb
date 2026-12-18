@@ -1,0 +1,12 @@
+# front-end in Docker (cursus Web Services H9): nginx serveert de gebouwde React-app op poort 80
+services:
+  recipes-frontend:
+    image: recipes-frontend
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      args:
+        VITE_API_URL: http://localhost:3000/api
+    container_name: recipes-frontend
+    ports:
+      - '80:80'

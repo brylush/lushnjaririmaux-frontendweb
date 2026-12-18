@@ -1,9 +1,11 @@
 import { useParams } from 'react-router';
 import useSWR from 'swr';
-import { getById } from '../../api';
+import { getAll, getById } from '../../api';
 import RecipeForm from '../../components/recipes/RecipeForm';
 import AsyncData from '../../components/AsyncData';
-import type { Recipe } from '../../types';
+import PageHeader from '../../components/PageHeader';
+import { Card, CardContent } from '@/components/ui/card';
+import type { Ingredient, Recipe, Tag } from '../../types';
 
 export default function AddOrEditRecipe() {
   const { id } = useParams<{ id: string }>();
@@ -11,17 +13,37 @@ export default function AddOrEditRecipe() {
   // geen id (route /recipes/add) = sleutel null = geen request
   const {
     data: recipe,
-    error,
-    isLoading,
+    error: recipeError,
+    isLoading: recipeLoading,
   } = useSWR<Recipe>(id ? `recipes/${id}` : null, getById);
+
+  // keuzelijsten voor het formulier
+  const {
+    data: ingredients = [],
+    error: ingredientsError,
+    isLoading: ingredientsLoading,
+  } = useSWR<Ingredient[]>('ingredients', getAll);
+  const {
+    data: tags = [],
+    error: tagsError,
+    isLoading: tagsLoading,
+  } = useSWR<Tag[]>('tags', getAll);
 
   return (
     <>
-      <h1 className='mb-4 text-2xl font-bold'>
-        {id ? 'Recept bewerken' : 'Recept toevoegen'}
-      </h1>
-      <AsyncData loading={isLoading} error={error}>
-        <RecipeForm recipe={recipe} />
+      <PageHeader
+        title={id ? 'Recept bewerken' : 'Recept toevoegen'}
+        description='Vul de gegevens, ingrediënten, stappen en tags van het recept in.'
+      />
+      <AsyncData
+        loading={recipeLoading || ingredientsLoading || tagsLoading}
+        error={recipeError ?? ingredientsError ?? tagsError}
+      >
+        <Card>
+          <CardContent>
+            <RecipeForm recipe={recipe} ingredients={ingredients} tags={tags} />
+          </CardContent>
+        </Card>
       </AsyncData>
     </>
   );

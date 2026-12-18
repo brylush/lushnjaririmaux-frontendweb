@@ -25,6 +25,7 @@ export const RECIPES_SEED = [
     name: 'Spaghetti bolognese',
     description: 'Pasta met gehakt.',
     servings: 4,
+    instructions: ['Kook de pasta.', 'Bak het gehakt.'],
     imageKey: null,
   },
   {
@@ -32,6 +33,7 @@ export const RECIPES_SEED = [
     name: 'Uiensoep',
     description: 'Soep met veel ui.',
     servings: 2,
+    instructions: [],
     imageKey: 'recipes/soep.jpg',
   },
 ];

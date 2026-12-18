@@ -14,7 +14,9 @@ import { useAuth } from '../contexts/auth';
 
 const links = [
   { to: '/recipes', label: 'Recepten' },
+  { to: '/meal-plans', label: 'Weekplanning' },
   { to: '/ingredients', label: 'Ingrediënten' },
+  { to: '/tags', label: 'Tags' },
 ];
 
 function ThemeToggle() {
@@ -33,15 +35,28 @@ function ThemeToggle() {
 }
 
 function AuthButtons() {
-  const { isAuthed } = useAuth();
+  const { isAuthed, user } = useAuth();
 
   return isAuthed ? (
-    <Link
-      to='/logout'
-      className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
-    >
-      Afmelden
-    </Link>
+    <>
+      {user && (
+        <span
+          className='flex items-center gap-2 text-sm text-muted-foreground'
+          data-testid='user-name'
+        >
+          <span className='flex size-7 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground'>
+            {user.name[0]?.toUpperCase()}
+          </span>
+          <span className='md:hidden lg:inline'>{user.name}</span>
+        </span>
+      )}
+      <Link
+        to='/logout'
+        className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+      >
+        Afmelden
+      </Link>
+    </>
   ) : (
     <>
       <Link to='/login' className={cn(buttonVariants({ size: 'sm' }))}>
@@ -88,10 +103,15 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <header className='sticky top-0 z-10 border-b bg-background'>
-      <div className='container mx-auto flex max-w-5xl items-center justify-between px-4 py-3'>
-        <Link to='/recipes' className='flex items-center gap-2 font-bold'>
-          <ChefHat />
+    <header className='sticky top-0 z-10 border-b bg-background/80 backdrop-blur'>
+      <div className='container mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3'>
+        <Link
+          to='/recipes'
+          className='flex items-center gap-2 font-heading text-lg font-bold'
+        >
+          <span className='flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground'>
+            <ChefHat className='size-5' />
+          </span>
           Mijn Recepten
         </Link>
         <div className='ml-auto hidden items-center gap-2 md:flex'>
@@ -110,7 +130,7 @@ export default function Navbar() {
       {isOpen && (
         <div className='border-t px-4 py-2 md:hidden'>
           <NavMenu vertical />
-          <div className='flex items-center gap-2 border-t pt-2'>
+          <div className='mt-2 flex flex-wrap items-center gap-2 border-t pt-2'>
             <AuthButtons />
             <ThemeToggle />
           </div>

@@ -30,7 +30,7 @@ const SOUP = {
   name: 'Uiensoep',
   description: 'Soep met veel ui.',
   servings: 2,
-  imageUrl: 'http://localhost:3000/api/recipes/2/image',
+  imageUrl: 'http://localhost:3000/api/recipes/2/image?v=soep.jpg',
   tags: [{ id: 2, name: 'snel' }],
 };
 
@@ -64,6 +64,7 @@ describe('Recipes', () => {
   });
 
   describe('GET /api/recipes', () => {
+    // zonder stappen: SPAGHETTI en SOUP hebben geen instructions, toEqual faalt bij een extra veld
     it('should 200 and return all recipes with their tags and image URL', async () => {
       const response = await request(app.getHttpServer())
         .get(url)
@@ -88,6 +89,7 @@ describe('Recipes', () => {
       expect(response.statusCode).toBe(200);
       expect(response.body).toEqual({
         ...SPAGHETTI,
+        instructions: ['Kook de pasta.', 'Bak het gehakt.'],
         ingredients: expect.arrayContaining([
           { id: 1, name: 'Spaghetti', amount: 400, unit: 'g' },
           { id: 2, name: 'Gehakt', amount: 500, unit: 'g' },
@@ -126,6 +128,7 @@ describe('Recipes', () => {
         { ingredientId: 1, amount: 200, unit: 'g' },
         { ingredientId: 3, amount: 2, unit: 'stuk' },
       ],
+      instructions: ['Kook de pasta.', 'Bak de ui.'],
       tagIds: [1, 2],
     };
 
@@ -142,6 +145,7 @@ describe('Recipes', () => {
         description: 'Heel eenvoudig.',
         servings: 2,
         imageUrl: null,
+        instructions: ['Kook de pasta.', 'Bak de ui.'],
         tags: expect.arrayContaining([
           { id: 1, name: 'pasta' },
           { id: 2, name: 'snel' },
@@ -162,6 +166,17 @@ describe('Recipes', () => {
       expect(response.statusCode).toBe(201);
       expect(response.body.ingredients).toEqual([]);
       expect(response.body.tags).toEqual([]);
+      expect(response.body.instructions).toEqual([]);
+    });
+
+    it('should 400 with an empty step', async () => {
+      const response = await request(app.getHttpServer())
+        .post(url)
+        .auth(authToken, { type: 'bearer' })
+        .send({ ...newRecipe, instructions: ['Kook de pasta.', ''] });
+
+      expect(response.statusCode).toBe(400);
+      expect(response.body.details.body).toHaveProperty('instructions');
     });
 
     it('should 404 with an unknown ingredient and not save the recipe', async () => {
@@ -233,7 +248,7 @@ describe('Recipes', () => {
       servings: 6,
     };
 
-    it('should 200 and keep ingredients and tags when they are omitted', async () => {
+    it('should 200 and keep ingredients, tags and steps when they are omitted', async () => {
       const response = await request(app.getHttpServer())
         .put(`${url}/1`)
         .auth(authToken, { type: 'bearer' })
@@ -243,6 +258,10 @@ describe('Recipes', () => {
       expect(response.body).toMatchObject({ id: 1, ...update });
       expect(response.body.ingredients).toHaveLength(3);
       expect(response.body.tags).toEqual([{ id: 1, name: 'pasta' }]);
+      expect(response.body.instructions).toEqual([
+        'Kook de pasta.',
+        'Bak het gehakt.',
+      ]);
     });
 
     it('should 200 and replace the ingredients and tags that are given', async () => {
@@ -252,10 +271,12 @@ describe('Recipes', () => {
         .send({
           ...update,
           ingredients: [{ ingredientId: 2, amount: 750, unit: 'g' }],
+          instructions: ['Alles in één pot.'],
           tagIds: [],
         });
 
       expect(response.statusCode).toBe(200);
+      expect(response.body.instructions).toEqual(['Alles in één pot.']);
       expect(response.body.ingredients).toEqual([
         { id: 2, name: 'Gehakt', amount: 750, unit: 'g' },
       ]);
@@ -366,7 +387,7 @@ describe('Recipes', () => {
 
       expect(response.statusCode).toBe(200);
       expect(response.body.imageUrl).toBe(
-        'http://localhost:3000/api/recipes/1/image',
+        'http://localhost:3000/api/recipes/1/image?v=pasta.png',
       );
       expect(storageMock.upload).toHaveBeenCalledTimes(1);
       expect(storageMock.remove).not.toHaveBeenCalled();
@@ -380,7 +401,7 @@ describe('Recipes', () => {
 
       expect(response.statusCode).toBe(200);
       expect(response.body.imageUrl).toBe(
-        'http://localhost:3000/api/recipes/2/image',
+        'http://localhost:3000/api/recipes/2/image?v=nieuw.png',
       );
       expect(storageMock.remove).toHaveBeenCalledWith('recipes/soep.jpg');
     });

@@ -1,0 +1,1 @@
+ALTER TABLE `recipes` ADD `instructions` json DEFAULT (json_array()) NOT NULL;

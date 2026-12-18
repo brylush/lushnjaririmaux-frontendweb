@@ -8,6 +8,7 @@ import { TagResponseDto } from '../tag/tag.dto';
 // enkel eenheden die de boodschappenlijst kan omrekenen
 const UNITS: Unit[] = ['g', 'kg', 'ml', 'l', 'stuk'];
 const MAX_AMOUNT = 1_000_000;
+const MAX_STEP_LENGTH = 1000;
 
 export class RecipeIngredientRequestDto {
   @IsNumber({ name: 'ingredientId', type: 'integer', min: 1, example: 1 })
@@ -59,6 +60,18 @@ export class CreateRecipeRequestDto {
     description: 'Omit on update to keep the current ingredients',
   })
   ingredients?: RecipeIngredientRequestDto[];
+
+  // stappen in volgorde; weggelaten bij PUT = ongewijzigd, zoals ingredients
+  @IsString({
+    name: 'instructions',
+    isArray: true,
+    canBeEmpty: false,
+    maxLength: MAX_STEP_LENGTH,
+    optional: true,
+    description: 'Preparation steps in order. Omit on update to keep them',
+    example: ['Snipper de ui.', 'Bak het gehakt rul.'],
+  })
+  instructions?: string[];
 
   @ArrayUnique()
   @IsNumber({
@@ -116,6 +129,13 @@ export class RecipeListItemResponseDto {
 }
 
 export class RecipeResponseDto extends RecipeListItemResponseDto {
+  @ApiProperty({
+    type: [String],
+    example: ['Snipper de ui.', 'Bak het gehakt rul.'],
+    description: 'Preparation steps in order',
+  })
+  instructions: string[];
+
   @ApiProperty({ type: () => [RecipeIngredientResponseDto] })
   ingredients: RecipeIngredientResponseDto[];
 }

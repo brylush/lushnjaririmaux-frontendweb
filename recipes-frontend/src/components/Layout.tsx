@@ -4,11 +4,14 @@ import { Toaster } from './ui/sonner';
 
 export default function Layout() {
   return (
-    <div className='min-h-screen bg-background text-foreground'>
+    <div className='flex min-h-screen flex-col bg-background text-foreground'>
       <Navbar />
-      <main className='container mx-auto max-w-5xl px-4 py-6'>
+      <main className='container mx-auto w-full max-w-6xl flex-1 px-4 py-8'>
         <Outlet />
       </main>
+      <footer className='border-t py-6 text-center text-sm text-muted-foreground'>
+        Mijn Recepten · plan je week, kook en shop slim
+      </footer>
       <Toaster />
       <ScrollRestoration />
     </div>

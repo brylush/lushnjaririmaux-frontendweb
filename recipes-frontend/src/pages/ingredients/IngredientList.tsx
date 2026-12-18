@@ -8,6 +8,8 @@ import Error from '../../components/Error';
 import { Card, CardContent } from '@/components/ui/card';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { Plus } from 'lucide-react';
+import PageHeader from '../../components/PageHeader';
 import { deleteById, getAll } from '../../api';
 import type { Ingredient } from '../../types';
 
@@ -35,19 +37,24 @@ export default function IngredientList() {
 
   return (
     <>
-      <h1 className='mb-4 text-2xl font-bold'>Ingrediënten</h1>
-      <div className='mb-4 flex justify-end'>
+      <PageHeader
+        title='Ingrediënten'
+        description='De ingrediënten die je in je recepten kan gebruiken.'
+      >
         <Link to='/ingredients/add' className={cn(buttonVariants())}>
-          Ingrediënt toevoegen
+          <Plus /> Ingrediënt toevoegen
         </Link>
-      </div>
+      </PageHeader>
 
       {/* verwijderfout boven de lijst, zodat de lijst zichtbaar blijft */}
       <Error error={deleteError} />
 
       <AsyncData loading={isLoading} error={error} hasData={data !== undefined}>
         {data?.length === 0 ? (
-          <p data-testid='no_ingredients_message' className='text-center'>
+          <p
+            data-testid='no_ingredients_message'
+            className='rounded-xl border border-dashed py-12 text-center text-muted-foreground'
+          >
             Geen ingrediënten gevonden.
           </p>
         ) : (
