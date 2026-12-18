@@ -18,6 +18,8 @@ async function resetDatabase() {
   console.log('🗑️ Resetting database...');
 
   // eerst de tussentabellen, anders blokkeren de foreign keys
+  await db.delete(schema.mealPlanRecipes);
+  await db.delete(schema.mealPlans);
   await db.delete(schema.recipeTags);
   await db.delete(schema.recipeIngredients);
   await db.delete(schema.tags);
@@ -122,6 +124,26 @@ async function seedRecipeTags() {
   console.log('✅ Recipe tags seeded successfully\n');
 }
 
+async function seedMealPlans() {
+  console.log('📅 Seeding meal plans...');
+
+  await db.insert(schema.mealPlans).values([
+    { id: 1, userId: 2, weekStart: '2026-12-14' },
+    { id: 2, userId: 3, weekStart: '2026-12-14' },
+  ]);
+
+  await db.insert(schema.mealPlanRecipes).values([
+    // Jonas: bolognese voor 2 en curry voor 4 -> ui wordt opgeteld
+    { mealPlanId: 1, recipeId: 1, day: 1, servings: 2 },
+    { mealPlanId: 1, recipeId: 2, day: 3, servings: 4 },
+    { mealPlanId: 1, recipeId: 3, day: 5, servings: 3 },
+    // Emma
+    { mealPlanId: 2, recipeId: 3, day: 2, servings: 6 },
+  ]);
+
+  console.log('✅ Meal plans seeded successfully\n');
+}
+
 async function main() {
   console.log('🌱 Starting database seeding...\n');
 
@@ -132,6 +154,7 @@ async function main() {
   await seedTags();
   await seedRecipeIngredients();
   await seedRecipeTags();
+  await seedMealPlans();
 
   console.log('🎉 Database seeding completed successfully!');
 }
@@ -151,22 +174,22 @@ async function seedUsers() {
   await db.insert(schema.users).values([
     {
       id: 1,
-      name: 'Thomas Aelbrecht',
-      email: 'thomas.aelbrecht@hogent.be',
+      name: 'Sofie Willems',
+      email: 'sofie.willems@example.com',
       passwordHash: await hashPassword('12345678'),
       roles: [Role.ADMIN, Role.USER],
     },
     {
       id: 2,
-      name: 'Pieter Van Der Helst',
-      email: 'pieter.vanderhelst@hogent.be',
+      name: 'Jonas Peeters',
+      email: 'jonas.peeters@example.com',
       passwordHash: await hashPassword('12345678'),
       roles: [Role.USER],
     },
     {
       id: 3,
-      name: 'Karine Samyn',
-      email: 'karine.samyn@hogent.be',
+      name: 'Emma Claes',
+      email: 'emma.claes@example.com',
       passwordHash: await hashPassword('12345678'),
       roles: [Role.USER],
     },
