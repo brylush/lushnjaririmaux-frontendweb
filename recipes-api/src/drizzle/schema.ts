@@ -1,5 +1,6 @@
 import { relations } from 'drizzle-orm';
 import {
+  date,
   int,
   mysqlTable,
   primaryKey,
@@ -68,6 +69,35 @@ export const recipeTags = mysqlTable(
   (table) => [primaryKey({ columns: [table.recipeId, table.tagId] })],
 );
 
+// een weekplanning hoort bij één gebruiker
+export const mealPlans = mysqlTable('meal_plans', {
+  id: int('id', { unsigned: true }).primaryKey().autoincrement(),
+  userId: int('user_id', { unsigned: true })
+    .references(() => users.id, { onDelete: 'cascade' })
+    .notNull(),
+  // maandag van de week; mode string: 'YYYY-MM-DD' zonder tijdzoneproblemen
+  weekStart: date('week_start', { mode: 'string' }).notNull(),
+});
+
+// veel-op-veel tussen weekplanning en recept: welk recept op welke dag, voor hoeveel personen
+export const mealPlanRecipes = mysqlTable(
+  'meal_plan_recipes',
+  {
+    mealPlanId: int('meal_plan_id', { unsigned: true })
+      .references(() => mealPlans.id, { onDelete: 'cascade' })
+      .notNull(),
+    // cascade: een verwijderd recept verdwijnt ook uit de planningen
+    recipeId: int('recipe_id', { unsigned: true })
+      .references(() => recipes.id, { onDelete: 'cascade' })
+      .notNull(),
+    day: int('day', { unsigned: true }).notNull(), // 1 = maandag ... 7 = zondag
+    servings: int('servings', { unsigned: true }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.mealPlanId, table.day, table.recipeId] }),
+  ],
+);
+
 export const recipesRelations = relations(recipes, ({ many }) => ({
   ingredients: many(recipeIngredients),
   tags: many(recipeTags),
@@ -97,3 +127,21 @@ export const recipeTagsRelations = relations(recipeTags, ({ one }) => ({
     references: [tags.id],
   }),
 }));
+
+export const mealPlansRelations = relations(mealPlans, ({ many }) => ({
+  recipes: many(mealPlanRecipes),
+}));
+
+export const mealPlanRecipesRelations = relations(
+  mealPlanRecipes,
+  ({ one }) => ({
+    mealPlan: one(mealPlans, {
+      fields: [mealPlanRecipes.mealPlanId],
+      references: [mealPlans.id],
+    }),
+    recipe: one(recipes, {
+      fields: [mealPlanRecipes.recipeId],
+      references: [recipes.id],
+    }),
+  }),
+);

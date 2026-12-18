@@ -1,6 +1,16 @@
+import type { LogLevel } from '@nestjs/common';
+
 export default (): ServerConfig => ({
   env: process.env.NODE_ENV || '',
   port: parseInt(process.env.PORT || '3000'),
+  log: {
+    // JSON-array in .env, bv. ["log","error","warn","debug"]
+    levels: process.env.LOG_LEVELS
+      ? (JSON.parse(process.env.LOG_LEVELS) as LogLevel[])
+      : ['log', 'error', 'warn'],
+    // in de testen staat logging uit, zo blijft de uitvoer leesbaar
+    disabled: process.env.LOG_DISABLED === 'true',
+  },
   cors: {
     // JSON-array in .env, bv. ["http://localhost:5173"]
     origins: process.env.CORS_ORIGINS
@@ -38,10 +48,16 @@ export default (): ServerConfig => ({
 export interface ServerConfig {
   env: string;
   port: number;
+  log: LogConfig;
   cors: CorsConfig;
   database: DatabaseConfig;
   auth: AuthConfig;
   storage: StorageConfig;
+}
+
+export interface LogConfig {
+  levels: LogLevel[];
+  disabled: boolean;
 }
 
 export interface CorsConfig {

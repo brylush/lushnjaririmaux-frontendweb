@@ -10,6 +10,19 @@ import {
   Put,
   UseGuards,
 } from '@nestjs/common';
+import {
+  ApiBadRequestResponse,
+  ApiBearerAuth,
+  ApiConflictResponse,
+  ApiCreatedResponse,
+  ApiForbiddenResponse,
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiParam,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 import { AuthService } from '../auth/auth.service';
 import { CurrentUser } from '../auth/decorators/currentUser.decorator';
 import { Public } from '../auth/decorators/public.decorator';
@@ -26,6 +39,18 @@ import {
   UserListResponseDto,
 } from './user.dto';
 
+// 'me' of een getal: Swagger moet weten dat het id ook een string mag zijn
+const USER_ID_PARAM = {
+  name: 'id',
+  description: "ID of the user or 'me' for the signed in user",
+  example: 'me',
+};
+
+@ApiTags('Users')
+@ApiBearerAuth()
+@ApiUnauthorizedResponse({
+  description: 'Unauthorized - you need to be signed in',
+})
 @Controller('users')
 export class UserController {
   constructor(
@@ -33,6 +58,12 @@ export class UserController {
     private readonly authService: AuthService,
   ) {}
 
+  @ApiCreatedResponse({
+    description: 'Register a new user and get a token',
+    type: LoginResponseDto,
+  })
+  @ApiBadRequestResponse({ description: 'Invalid input data' })
+  @ApiConflictResponse({ description: 'Email already exists' })
   @Public()
   @Post()
   async registerUser(
@@ -42,6 +73,8 @@ export class UserController {
     return { token };
   }
 
+  @ApiOkResponse({ description: 'Get all users', type: UserListResponseDto })
+  @ApiForbiddenResponse({ description: 'Only admins can list all users' })
   @Get()
   @Roles(Role.ADMIN)
   async getAllUsers(): Promise<UserListResponseDto> {
@@ -49,6 +82,9 @@ export class UserController {
   }
 
   // 'me' = de aangemelde gebruiker, zo hoeft de front-end zijn id niet te kennen
+  @ApiOkResponse({ description: 'Get user by ID', type: PublicUserResponseDto })
+  @ApiParam(USER_ID_PARAM)
+  @ApiNotFoundResponse({ description: 'User not found or no access' })
   @Get(':id')
   @UseGuards(CheckUserAccessGuard)
   async getUserById(
@@ -58,6 +94,11 @@ export class UserController {
     return this.userService.getById(id === 'me' ? user.id : id);
   }
 
+  @ApiOkResponse({ description: 'Update user', type: PublicUserResponseDto })
+  @ApiParam(USER_ID_PARAM)
+  @ApiBadRequestResponse({ description: 'Invalid input data' })
+  @ApiNotFoundResponse({ description: 'User not found or no access' })
+  @ApiConflictResponse({ description: 'Email already exists' })
   @Put(':id')
   @UseGuards(CheckUserAccessGuard)
   async updateUserById(
@@ -71,6 +112,9 @@ export class UserController {
     );
   }
 
+  @ApiNoContentResponse({ description: 'Delete user' })
+  @ApiParam(USER_ID_PARAM)
+  @ApiNotFoundResponse({ description: 'User not found or no access' })
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UseGuards(CheckUserAccessGuard)

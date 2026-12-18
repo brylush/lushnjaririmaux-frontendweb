@@ -41,6 +41,9 @@ export class DrizzleQueryErrorFilter implements ExceptionFilter {
         if (message.includes('recipe_tags_tag_id')) {
           throw new NotFoundException('No tag with this id exists');
         }
+        if (message.includes('meal_plan_recipes_recipe_id')) {
+          throw new NotFoundException('No recipe with this id exists');
+        }
         throw error;
 
       // niet in de cursus: verwijderen terwijl een ander record er nog naar verwijst

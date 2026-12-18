@@ -3,3 +3,6 @@ allowBuilds:
   '@scarf/scarf': false
   argon2: true
   esbuild: true
+  cpu-features: false
+  protobufjs: false
+  ssh2: false

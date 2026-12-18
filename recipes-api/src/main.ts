@@ -1,15 +1,21 @@
-import { BadRequestException, ValidationPipe } from '@nestjs/common';
+import { BadRequestException, Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
-import { CorsConfig, ServerConfig } from './config/configuration';
+import { CorsConfig, LogConfig, ServerConfig } from './config/configuration';
+import CustomLogger from './core/customLogger';
 import { DrizzleQueryErrorFilter } from './drizzle/drizzle-query-error.filter';
 import { formatValidationErrors } from './lib/format-validation-errors';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  // de ConfigService bestaat nog niet voor de app gemaakt is: daarom process.env
+  const app = await NestFactory.create(AppModule, {
+    logger: process.env.LOG_DISABLED === 'true' ? false : undefined,
+  });
   app.setGlobalPrefix('api');
+  // zonder shutdown hooks loopt onModuleDestroy (connectie sluiten) niet bij SIGTERM, bv. docker stop
+  app.enableShutdownHooks();
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -29,6 +35,11 @@ async function bootstrap() {
   const config = app.get(ConfigService<ServerConfig>);
   const port = config.get<number>('port')!;
   const cors = config.get<CorsConfig>('cors')!;
+  const log = config.get<LogConfig>('log')!;
+
+  if (!log.disabled) {
+    app.useLogger(new CustomLogger({ logLevels: log.levels }));
+  }
 
   // enkel deze origins (de front-end) mogen de API vanuit de browser aanspreken
   app.enableCors({
@@ -46,6 +57,8 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('docs', app, document);
 
-  await app.listen(port);
+  await app.listen(port, () => {
+    new Logger().log(`🚀 Server listening on http://127.0.0.1:${port}`);
+  });
 }
 void bootstrap();
