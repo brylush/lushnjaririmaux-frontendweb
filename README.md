@@ -132,7 +132,7 @@ Receptfoto's worden met Multer ontvangen en bewaard in [RustFS](https://rustfs.c
 - Verwijderen: `DELETE /api/recipes/:id/image`
 - Webconsole: <http://localhost:9001/rustfs/console/> (aanmelden met `devstorage` / `devstoragepwd`)
 
-`STORAGE_ACCESS_KEY` en `STORAGE_SECRET_KEY` moeten overeenkomen met `RUSTFS_ACCESS_KEY` en `RUSTFS_SECRET_KEY` in `docker-compose.yml`. Optioneel: `STORAGE_ENDPOINT` (`localhost`), `STORAGE_PORT` (9000), `STORAGE_USE_SSL` (`false`), `STORAGE_BUCKET` (`recipe-images`) en `STORAGE_PUBLIC_URL` (`http://localhost:9000`, de URL waarop de browser de foto's ophaalt).
+`STORAGE_ACCESS_KEY` en `STORAGE_SECRET_KEY` moeten overeenkomen met `RUSTFS_ACCESS_KEY` en `RUSTFS_SECRET_KEY` in `docker-compose.yml`. Optioneel: `STORAGE_ENDPOINT` (`localhost`), `STORAGE_PORT` (9000), `STORAGE_USE_SSL` (`false`), `STORAGE_BUCKET` (`recipe-images`) en `API_PUBLIC_URL` (`http://localhost:3000`, de publieke URL van de API). De browser haalt een foto op via `GET /api/recipes/:id/image`: de API stuurt ze door vanuit RustFS, zodat de opslag zelf niet publiek bereikbaar moet zijn.
 
 ## Testen
 
@@ -180,7 +180,7 @@ STORAGE_ENDPOINT=storage
 STORAGE_PORT=9000
 STORAGE_ACCESS_KEY=devstorage
 STORAGE_SECRET_KEY=devstoragepwd
-STORAGE_PUBLIC_URL=http://localhost:9000
+API_PUBLIC_URL=http://localhost:3000
 ```
 
 `db` en `storage` zijn de namen van de services in de compose-file (de interne DNS van Docker). Stop eerst de development-containers (`docker compose down`), anders is poort 9000 al bezet.
@@ -199,4 +199,4 @@ DATABASE_URL="mysql://devusr:devpwd@localhost:3308/recipes?allowPublicKeyRetriev
 
 ### Online (vichogent)
 
-Op de server: clone de repository met een deploy key, maak een `.env.production` aan met dezelfde inhoud als `.env.docker-local` (met `CORS_ORIGINS` en `STORAGE_PUBLIC_URL` aangepast naar de online URL's), verwijs in `docker-compose-backend.yml` bij `env_file` naar `.env.production` en start met `docker compose -f docker-compose-backend.yml up -d --build`. Seeden kan via een SSH-tunnel: `ssh vicuser@vichogent.be -p <poort> -L 3308:localhost:3308` en daarna het seed-commando hierboven.
+Op de server: clone de repository met een deploy key, maak een `.env.production` aan met dezelfde inhoud als `.env.docker-local` (met `CORS_ORIGINS` en `API_PUBLIC_URL` aangepast naar de online URL's), verwijs in `docker-compose-backend.yml` bij `env_file` naar `.env.production` en start met `docker compose -f docker-compose-backend.yml up -d --build`. Seeden kan via een SSH-tunnel: `ssh vicuser@vichogent.be -p <poort> -L 3308:localhost:3308` en daarna het seed-commando hierboven.

@@ -1,5 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import type { Readable } from 'node:stream';
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  OnModuleInit,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as Minio from 'minio';
 import { ServerConfig, StorageConfig } from '../config/configuration';
@@ -9,6 +15,12 @@ const EXTENSIONS: Record<string, string> = {
   'image/png': 'png',
   'image/webp': 'webp',
 };
+const MIME_TYPES = Object.fromEntries(
+  Object.entries(EXTENSIONS).map(([mimeType, extension]) => [
+    extension,
+    mimeType,
+  ]),
+);
 
 // praat met de S3-compatibele opslag (RustFS) via de minio-client
 @Injectable()
@@ -75,7 +87,18 @@ export class StorageService implements OnModuleInit {
     await this.client.removeObject(this.config.bucket, key);
   }
 
-  getUrl(key: string): string {
-    return `${this.config.publicUrl}/${this.config.bucket}/${key}`;
+  // de API stuurt de foto door: online is enkel de API publiek bereikbaar, de opslag niet
+  async download(
+    key: string,
+  ): Promise<{ stream: Readable; contentType: string }> {
+    try {
+      const stream = await this.client.getObject(this.config.bucket, key);
+      return { stream, contentType: MIME_TYPES[key.split('.').pop()!] };
+    } catch (error) {
+      if ((error as { code?: string }).code === 'NoSuchKey') {
+        throw new NotFoundException('This recipe has no image');
+      }
+      throw error;
+    }
   }
 }
