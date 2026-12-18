@@ -1,0 +1,11 @@
+.env*
+.gitignore
+.vscode
+
+dist
+eslint.config.js
+node_modules
+playwright
+playwright-report
+test-results
+tests
