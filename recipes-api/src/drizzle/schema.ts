@@ -1,4 +1,4 @@
-import { relations } from 'drizzle-orm';
+import { relations, sql } from 'drizzle-orm';
 import {
   date,
   int,
@@ -24,6 +24,12 @@ export const recipes = mysqlTable('recipes', {
   name: varchar('name', { length: 255 }).notNull(),
   description: text('description').notNull(),
   servings: int('servings', { unsigned: true }).notNull(),
+  // bereiding: de stappen in volgorde; JSON-array omdat de stappen enkel samen met het recept zin hebben
+  // MySQL laat voor JSON enkel een expressie als default toe: bestaande recepten krijgen []
+  instructions: json('instructions')
+    .$type<string[]>()
+    .notNull()
+    .default(sql`(json_array())`),
   // sleutel van de foto in de opslag (niet de volledige URL: die hangt af van de omgeving)
   imageKey: varchar('image_key', { length: 255 }),
 });
