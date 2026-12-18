@@ -19,6 +19,8 @@ import TagList from './pages/tags/TagList';
 import MealPlanList from './pages/mealPlans/MealPlanList';
 import MealPlanDetail from './pages/mealPlans/MealPlanDetail';
 import AddOrEditMealPlan from './pages/mealPlans/AddOrEditMealPlan';
+import UserList from './pages/users/UserList';
+import { ADMIN_ROLE } from './contexts/auth';
 
 const router = createBrowserRouter([
   {
@@ -61,6 +63,11 @@ const router = createBrowserRouter([
           { path: 'add', element: <AddOrEditMealPlan /> },
           { path: 'edit/:id', element: <AddOrEditMealPlan /> },
         ],
+      },
+      {
+        path: '/users',
+        element: <PrivateRoute role={ADMIN_ROLE} />,
+        children: [{ index: true, element: <UserList /> }],
       },
       { path: '*', element: <NotFound /> },
     ],

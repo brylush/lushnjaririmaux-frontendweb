@@ -46,6 +46,7 @@ Wat je kan doen:
 - **Recepten**: toevoegen, bewerken en verwijderen, met ingrediënten (hoeveelheid en eenheid), bereidingsstappen (toevoegen, verplaatsen, verwijderen), tags en een foto.
 - **Weekplanning**: per dag recepten inplannen voor een aantal personen. De detailpagina toont de week en de boodschappenlijst met de hoeveelheden opgeteld en omgerekend.
 - **Ingrediënten** en **tags** beheren.
+- **Gebruikers** (enkel voor een admin, bv. `sofie.willems@example.com` met wachtwoord `12345678`): alle accounts bekijken en andere gebruikers verwijderen. Een gewone gebruiker ziet de link niet en wordt van `/users` doorgestuurd naar de recepten.
 - Licht en donker thema via het zon/maan-icoon.
 
 ### Installeren als app (PWA)
