@@ -18,6 +18,7 @@ export interface AuthContextType {
   error: Error | undefined;
   loading: boolean;
   isAuthed: boolean;
+  roles: string[];
   ready: boolean;
   login: (email: string, password: string) => Promise<boolean>;
   register: (data: RegisterData) => Promise<boolean>;
@@ -25,6 +26,7 @@ export interface AuthContextType {
 }
 
 export const JWT_TOKEN_KEY = 'jwtToken';
+export const ADMIN_ROLE = 'admin';
 
 // apart bestand: Fast Refresh wil enkel componenten in Auth.context.tsx
 export const AuthContext = createContext<AuthContextType | undefined>(

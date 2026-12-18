@@ -9,6 +9,19 @@ import {
   type RegisterData,
 } from '.';
 
+// de rollen staan in de JWT (2e deel = payload, base64url); enkel om de UI aan te passen, de API controleert zelf
+function getRoles(token: string | null): string[] {
+  if (!token) {
+    return [];
+  }
+  try {
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(payload)).roles ?? [];
+  } catch {
+    return [];
+  }
+}
+
 export default function AuthProvider({
   children,
 }: {
@@ -83,6 +96,7 @@ export default function AuthProvider({
     error: loginError || registerError || userError,
     loading: loginLoading || registerLoading || userLoading,
     isAuthed: Boolean(token),
+    roles: getRoles(token),
     ready: !userLoading,
     login,
     logout,
