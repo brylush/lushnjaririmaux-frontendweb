@@ -10,13 +10,14 @@ import {
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useTheme } from '../contexts/theme';
-import { useAuth } from '../contexts/auth';
+import { ADMIN_ROLE, useAuth } from '../contexts/auth';
 
 const links = [
   { to: '/recipes', label: 'Recepten' },
   { to: '/meal-plans', label: 'Weekplanning' },
   { to: '/ingredients', label: 'Ingrediënten' },
   { to: '/tags', label: 'Tags' },
+  { to: '/users', label: 'Gebruikers', role: ADMIN_ROLE },
 ];
 
 function ThemeToggle() {
@@ -74,7 +75,7 @@ function AuthButtons() {
 
 function NavMenu({ vertical = false }: { vertical?: boolean }) {
   const { pathname } = useLocation();
-  const { isAuthed } = useAuth();
+  const { isAuthed, roles } = useAuth();
 
   // de pagina's achter PrivateRoute: links tonen heeft pas zin na aanmelden
   if (!isAuthed) {
@@ -84,7 +85,9 @@ function NavMenu({ vertical = false }: { vertical?: boolean }) {
   return (
     <NavigationMenu>
       <NavigationMenuList className={vertical ? 'flex-col items-start' : ''}>
-        {links.map(({ to, label }) => (
+        {links
+          .filter(({ role }) => !role || roles.includes(role))
+          .map(({ to, label }) => (
           <NavigationMenuItem key={to}>
             <NavigationMenuLink
               render={<NavLink to={to} />}
