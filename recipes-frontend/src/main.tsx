@@ -15,6 +15,10 @@ import PrivateRoute from './components/PrivateRoute';
 import Login from './pages/Login';
 import Logout from './pages/Logout';
 import Register from './pages/Register';
+import TagList from './pages/tags/TagList';
+import MealPlanList from './pages/mealPlans/MealPlanList';
+import MealPlanDetail from './pages/mealPlans/MealPlanDetail';
+import AddOrEditMealPlan from './pages/mealPlans/AddOrEditMealPlan';
 
 const router = createBrowserRouter([
   {
@@ -41,6 +45,21 @@ const router = createBrowserRouter([
           { index: true, element: <IngredientList /> },
           { path: 'add', element: <AddOrEditIngredient /> },
           { path: 'edit/:id', element: <AddOrEditIngredient /> },
+        ],
+      },
+      {
+        path: '/tags',
+        element: <PrivateRoute />,
+        children: [{ index: true, element: <TagList /> }],
+      },
+      {
+        path: '/meal-plans',
+        element: <PrivateRoute />,
+        children: [
+          { index: true, element: <MealPlanList /> },
+          { path: ':id', element: <MealPlanDetail /> },
+          { path: 'add', element: <AddOrEditMealPlan /> },
+          { path: 'edit/:id', element: <AddOrEditMealPlan /> },
         ],
       },
       { path: '*', element: <NotFound /> },
