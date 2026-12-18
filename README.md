@@ -39,15 +39,46 @@ pnpm install
 pnpm dev
 ```
 
-De recepten en ingrediënten zijn enkel zichtbaar na het aanmelden. Maak een account aan via **Registreren**, of meld aan met een gebruiker uit de seed van de back-end (bv. `jonas.peeters@example.com` met wachtwoord `12345678`).
+De app draait op <http://localhost:5173>. Alle pagina's (recepten, weekplanning, ingrediënten en tags) zijn enkel zichtbaar na het aanmelden. Maak een account aan via **Registreren**, of meld aan met een gebruiker uit de seed van de back-end (bv. `jonas.peeters@example.com` met wachtwoord `12345678`).
+
+Wat je kan doen:
+
+- **Recepten**: toevoegen, bewerken en verwijderen, met ingrediënten (hoeveelheid en eenheid), bereidingsstappen (toevoegen, verplaatsen, verwijderen), tags en een foto.
+- **Weekplanning**: per dag recepten inplannen voor een aantal personen. De detailpagina toont de week en de boodschappenlijst met de hoeveelheden opgeteld en omgerekend.
+- **Ingrediënten** en **tags** beheren.
+- Licht en donker thema via het zon/maan-icoon.
 
 ## Testen
 
-> Schrijf hier hoe we de testen uitvoeren (.env bestanden aanmaken, commando's om uit te voeren...)
+De e2e-testen gebruiken [Playwright](https://playwright.dev). Installeer eenmalig de browser:
+
+```bash
+cd recipes-frontend
+pnpm exec playwright install chromium
+```
+
+Start de back-end met een geseede databank (zie [Back-end > Opstarten](#opstarten-1)): de testen melden zich aan met `jonas.peeters@example.com` en voegen een recept toe en verwijderen het weer. Playwright start de front-end zelf (`pnpm dev`), de `.env` van hierboven moet dus bestaan.
+
+```bash
+pnpm test      # alle testen in de terminal
+pnpm test:ui   # met de Playwright UI (vink het project "chromium" aan)
+```
+
+Het rapport van de laatste run open je met `pnpm exec playwright show-report`.
 
 ## Docker
 
-> Schrijf hier hoe we de applicatie starten/stoppen in Docker (commando's om uit te voeren...)
+De front-end wordt gebouwd met Node en geserveerd door nginx (`Dockerfile`, `nginx.conf`). `VITE_API_URL` wordt bij het bouwen in de app gezet en staat als build-argument in `docker-compose.yml`.
+
+```bash
+cd recipes-frontend
+docker compose up -d --build   # starten op http://localhost
+docker compose down            # stoppen
+```
+
+De back-end moet `http://localhost` toelaten in `CORS_ORIGINS`, bv. `CORS_ORIGINS=["http://localhost:5173","http://localhost"]` in `.env.docker-local`.
+
+Online (vichogent) staat de front-end als extra service in dezelfde `docker-compose.yml` als de back-end, met `VITE_API_URL: https://<groep>-webservices.vichogent.be/api` als build-argument en poort `80:80`.
 
 ## Back-end
 
@@ -91,7 +122,7 @@ Als de API draait, vind je de Swagger UI op <http://localhost:3000/docs> en de O
 
 Om de beveiligde routes uit te proberen: voer `POST /api/sessions` uit met een gebruiker uit de seed, kopieer het token uit de response en plak het bij **Authorize**.
 
-### Ingrediënten en tags van een recept
+### Ingrediënten, stappen en tags van een recept
 
 Ingrediënten en tags beheer je via `/api/ingredients` en `/api/tags`. Je koppelt ze aan een recept in de body van `POST /api/recipes` of `PUT /api/recipes/:id`:
 
@@ -101,13 +132,15 @@ Ingrediënten en tags beheer je via `/api/ingredients` en `/api/tags`. Je koppel
   "description": "Klassieke pasta met tomatensaus en gehakt.",
   "servings": 4,
   "ingredients": [{ "ingredientId": 1, "amount": 400, "unit": "g" }],
+  "instructions": ["Snipper de ui.", "Bak het gehakt rul."],
   "tagIds": [1]
 }
 ```
 
 - `unit` is `g`, `kg`, `ml`, `l` of `stuk`; `amount` is een geheel getal
-- `ingredients` en `tagIds` zijn optioneel: laat je ze weg bij een `PUT`, dan blijven ze ongewijzigd; een lege array maakt ze leeg
-- `GET /api/recipes` geeft per recept de tags terug, `GET /api/recipes/:id` ook de ingrediënten
+- `instructions` zijn de bereidingsstappen in volgorde (elk 1 tot 1000 tekens), bewaard als JSON-array in de kolom `instructions`
+- `ingredients`, `instructions` en `tagIds` zijn optioneel: laat je ze weg bij een `PUT`, dan blijven ze ongewijzigd; een lege array maakt ze leeg
+- `GET /api/recipes` geeft per recept de tags terug, `GET /api/recipes/:id` ook de ingrediënten en de stappen
 
 ### Weekplanning en boodschappenlijst
 
