@@ -39,18 +39,36 @@ async function seedRecipes() {
       name: 'Spaghetti bolognese',
       description: 'Klassieke pasta met tomatensaus en gehakt.',
       servings: 4,
+      instructions: [
+        'Snipper de ui en bak hem glazig in een scheutje olijfolie.',
+        'Voeg het gehakt toe en bak het rul.',
+        'Giet de tomatensaus erbij en laat 20 minuten zachtjes pruttelen.',
+        'Kook ondertussen de spaghetti al dente en serveer met de saus.',
+      ],
     },
     {
       id: 2,
       name: 'Kip curry',
       description: 'Romige curry met kip en rijst.',
       servings: 2,
+      instructions: [
+        'Kook de rijst volgens de verpakking.',
+        'Snijd de kipfilet in blokjes en bak hem goudbruin.',
+        'Voeg de ui en de kokosmelk toe en laat 10 minuten sudderen.',
+        'Serveer de curry met de rijst.',
+      ],
     },
     {
       id: 3,
       name: 'Groentesoep',
       description: 'Verse soep met seizoensgroenten.',
       servings: 6,
+      instructions: [
+        'Snijd de ui en de wortels in stukjes.',
+        'Stoof de groenten 5 minuten in een grote pot.',
+        'Giet de groentebouillon erbij en laat 25 minuten koken.',
+        'Mix de soep glad en breng op smaak.',
+      ],
     },
   ]);
 
