@@ -48,6 +48,12 @@ Wat je kan doen:
 - **Ingrediënten** en **tags** beheren.
 - Licht en donker thema via het zon/maan-icoon.
 
+### Installeren als app (PWA)
+
+De front-end is een Progressive Web App ([vite-plugin-pwa](https://vite-pwa-org.netlify.app)): bij `pnpm build` maakt de plugin een manifest en een service worker. Je kan de app installeren via het installeer-icoon in de adresbalk van Chrome/Edge (op een gsm: **Toevoegen aan startscherm**). Ze opent dan in een eigen venster met eigen icoon. De app-schil (html, js, css, iconen) staat in de cache, zodat de app ook zonder internet opent. Gegevens komen altijd van de API.
+
+De service worker draait enkel in de gebouwde versie (Docker, online, of `pnpm build` gevolgd door `pnpm preview`), niet bij `pnpm dev`. Controleren kan in de DevTools van de browser, tab **Application** (Manifest en Service workers).
+
 ## Testen
 
 De e2e-testen gebruiken [Playwright](https://playwright.dev). Installeer eenmalig de browser:

@@ -63,9 +63,10 @@
 
 ### Front-end Web Development
 
-- <LINK_NAAR_NPM_PACKAGE>
-  - [Reden van keuze]
-- ...
+- [vite-plugin-pwa](https://www.npmjs.com/package/vite-plugin-pwa) (Progressive Web App)
+  - De app is installeerbaar op gsm en pc, met eigen icoon en een eigen venster zonder adresbalk. Zo heb je je weekplanning en boodschappenlijst in de winkel met één tik open.
+  - De plugin maakt bij het bouwen een manifest en een service worker (Workbox). De app-schil staat in de cache: de app laadt sneller en opent ook zonder internet. Elke URL valt terug op `index.html`, zodat React Router ook offline werkt. Gegevens komen altijd van de API, zodat je nooit verouderde recepten ziet.
+  - `registerType: 'autoUpdate'`: zodra een nieuwe versie online staat, vervangt de service worker de oude bij het volgende bezoek.
 
 ### Web Services
 
